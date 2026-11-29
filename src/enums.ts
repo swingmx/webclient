@@ -12,6 +12,7 @@ export enum playSources {
   recentlyPlayed,
   mix,
   library,
+  collection,
 }
 
 export enum NotifType {
@@ -34,6 +35,7 @@ export enum FromOptions {
   favorite = "favorite",
   work = "work",
   library = "library",
+  collection = "collection",
 }
 
 export enum ContextSrc {

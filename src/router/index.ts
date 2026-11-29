@@ -343,6 +343,7 @@ const Routes = {
     work: workView.name,
     artistWorks: artistWorks.name,
     artist: artistView.name,
+    collection: PageView.name,
     artistDiscography: artistDiscography.name,
     settings: settings.name,
     search: search.name,

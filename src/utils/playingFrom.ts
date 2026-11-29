@@ -132,6 +132,19 @@ export default (source: From): PlayingFrom => {
                         : paths.images.thumb.small + source.image.image,
             }
 
+        case FromOptions.collection:
+            return {
+                name: source.name,
+                icon: PlaylistSvg,
+                location: {
+                    name: Routes.collection,
+                    params: {
+                        collection: source.id,
+                    },
+                },
+                image: source.image ? paths.images.collection + source.image : '',
+            }
+
         case FromOptions.work:
             return {
                 name: source.name,

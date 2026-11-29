@@ -29,6 +29,8 @@ function getQueueName(from: From) {
       return t('Utils.PlayingFrom.YourLibrary');
     case FromOptions.work:
       return from.name;
+    case FromOptions.collection:
+      return from.name;
     default:
       return "";
   }

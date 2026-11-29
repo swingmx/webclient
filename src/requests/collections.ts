@@ -1,8 +1,10 @@
 import { paths } from '@/config'
-import { Album, Artist, Collection, Mix, Playlist } from '@/interfaces'
+import { Album, Artist, Collection, Mix, Playlist, Track } from '@/interfaces'
 import { Notification, NotifType } from '@/stores/notification'
 import useAxios from './useAxios'
 import { useT } from '@/i18n'
+import { router, Routes } from '@/router'
+import useCollection from '@/stores/pages/collections'
 
 const { t } = useT();
 
@@ -100,8 +102,12 @@ export async function addOrRemoveItemFromCollection(
         throw new Error('Invalid item type. Item not added to collection.')
     }
 
+    // on the collection's own page, the server redraws its image now and returns it
+    const route = router.currentRoute.value
+    const onPage = route.name === Routes.collection && Number(route.params.collection) === collection_id
+
     const { data, status } = await useAxios({
-        url: baseCollectionUrl + `/${collection_id}/items`,
+        url: baseCollectionUrl + `/${collection_id}/items` + (onPage ? '?image=true' : ''),
         props: {
             item: payload,
         },
@@ -109,6 +115,9 @@ export async function addOrRemoveItemFromCollection(
     })
 
     if (status == 200) {
+        const shown = useCollection().collection
+        if (data.extra && shown?.id === collection_id) shown.extra = data.extra
+
         new Notification(
             t('Requests.Collections.AddOrRemCollSuccess', 
                 {   
@@ -141,4 +150,42 @@ export async function deleteCollection(collection_id: number) {
     }
 
     return false
+}
+
+export async function getCollectionTracks(collection_id: number, start: number, limit: number, shuffle: boolean, seed?: number | null) {
+    const { data, status } = await useAxios({
+        url:
+            baseCollectionUrl +
+            `/${collection_id}/tracks?start=${start}&limit=${limit}&shuffle=${shuffle}` +
+            (seed == null ? '' : `&seed=${seed}`),
+        method: 'GET',
+    })
+
+    if (status == 200) {
+        return data as { tracks: Track[]; total: number; seed: number | null }
+    }
+
+    return { tracks: [], total: 0, seed: null }
+}
+
+export async function setCollectionImage(collection_id: number, image?: Blob) {
+    const form = new FormData()
+    if (image) form.append('image', image, 'image')
+    else form.append('use_grid', 'true')
+
+    const { data, status } = await useAxios({
+        url: baseCollectionUrl + `/${collection_id}/image`,
+        method: 'POST',
+        props: form,
+        headers: {
+            'Content-Type': 'multipart/form-data',
+        },
+    })
+
+    if (status == 200) {
+        return data.extra as Collection['extra']
+    }
+
+    new Notification(t('Common.NotificationErrorWithArg', { error: data?.error }), NotifType.Error)
+    return null
 }

@@ -193,7 +193,18 @@
   "Content": {
     "SettingsDesc": "Personalizza le impostazioni e le tue preferenze"
   },
+  "CollectionView": {
+    "Kicker": "Raccolta",
+    "Edit": "Modifica",
+    "AlbumCount": "{n} album | {n} album",
+    "ArtistCount": "{n} artista | {n} artisti",
+    "PasteTarget": "Incolla un'immagine per sostituire quella della raccolta"
+  },
   "CrudPage": {
+    "Image": "Immagine",
+    "ImageHelp": "Incolla un'immagine in questa finestra o caricane una.",
+    "Upload": "Carica",
+    "UseGrid": "Usa la griglia degli elementi",
     "CollectionName": "Nome collezione",
     "CollectionTitle": " Collezione",
     "Create": "Crea",

@@ -215,7 +215,18 @@
   "Content": {
     "SettingsDesc": "Customize your settings and preferences"
   },
+  "CollectionView": {
+    "Kicker": "Collection",
+    "Edit": "Edit",
+    "AlbumCount": "{n} album | {n} albums",
+    "ArtistCount": "{n} artist | {n} artists",
+    "PasteTarget": "Paste an image to replace the collection image"
+  },
   "CrudPage": {
+    "Image": "Image",
+    "ImageHelp": "Paste an image anywhere in this dialog, or upload one.",
+    "Upload": "Upload",
+    "UseGrid": "Use item grid",
     "CollectionName": "Collection name",
     "CollectionTitle": " Collection",
     "Create": "Create",

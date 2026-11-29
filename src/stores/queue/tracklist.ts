@@ -20,6 +20,7 @@ import {
     fromPlaylist,
     fromSearch,
     fromWork,
+    fromCollection,
     QueueItem,
     QueueWork,
     Track,
@@ -39,6 +40,7 @@ export type From =
     | fromFav
     | fromMix
     | fromWork
+    | fromCollection
     | fromLibrary
 
 function shuffle<T>(items: T[]) {
@@ -236,6 +238,16 @@ export default defineStore('tracklist', {
                 this.indexWorks(works, tracks)
             }
         },
+        setFromCollection(name: string, id: number, tracks: Track[], image?: string) {
+            this.from = <fromCollection>{
+                type: FromOptions.collection,
+                name: name,
+                id: id,
+                image: image,
+            }
+
+            this.setNewList(tracks)
+        },
         setFromLibrary(tracks: Track[]) {
             this.from = <fromLibrary>{ type: FromOptions.library }
             this.setNewList(tracks)
@@ -263,7 +275,10 @@ export default defineStore('tracklist', {
         insertAt(tracks: Track[], index: number) {
             const remote = useRemote()
 
-            this.tracklist.splice(index, 0, ...tracks)
+            // spread in chunks: a very long list overflows the argument limit
+            for (let i = 0; i < tracks.length; i += 10000) {
+                this.tracklist.splice(index + i, 0, ...tracks.slice(i, i + 10000))
+            }
             if (remote.routes()) remote.inserted(tracks, index)
             this.indexMissingWorks(tracks)
 

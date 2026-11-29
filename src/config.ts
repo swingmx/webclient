@@ -31,6 +31,7 @@ const imageRoutes = {
         medium: '/artist/medium/',
     },
     playlist: '/playlist/',
+    collection: '/collection/',
 }
 
 export const paths = {
@@ -252,6 +253,7 @@ export const paths = {
             medium: baseImgUrl + imageRoutes.artist.medium,
         },
         playlist: baseImgUrl + imageRoutes.playlist,
+        collection: baseImgUrl + imageRoutes.collection,
         user: baseImgUrl + '/user/',
         mix: {
             medium: baseImgUrl + '/mix/medium/',

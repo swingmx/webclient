@@ -193,7 +193,18 @@
   "Content": {
     "SettingsDesc": "自定义你的设置和偏好"
   },
+  "CollectionView": {
+    "Kicker": "合集",
+    "Edit": "编辑",
+    "AlbumCount": "{n} 张专辑",
+    "ArtistCount": "{n} 位艺术家",
+    "PasteTarget": "粘贴图片以替换合集图片"
+  },
   "CrudPage": {
+    "Image": "图片",
+    "ImageHelp": "在此对话框中粘贴图片，或上传一张。",
+    "Upload": "上传",
+    "UseGrid": "使用项目拼图",
     "CollectionName": "合集名称",
     "CollectionTitle": " 合集",
     "Create": "创建",

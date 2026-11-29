@@ -501,6 +501,8 @@ export interface Collection {
     items: (Album | Artist | Mix | Playlist)[]
     extra: {
         description: string
+        image?: string
+        custom_image?: boolean
     }
 }
 
@@ -567,6 +569,13 @@ export interface fromWork {
     name: string
     workhash: string
     albumhash: string
+}
+
+export interface fromCollection {
+    type: FromOptions.collection
+    name: string
+    id: number
+    image?: string
 }
 
 export interface subPath {

@@ -193,7 +193,18 @@
   "Content": {
     "SettingsDesc": "설정과 환경설정을 맞춤 구성하세요"
   },
+  "CollectionView": {
+    "Kicker": "컬렉션",
+    "Edit": "편집",
+    "AlbumCount": "앨범 {n}개",
+    "ArtistCount": "아티스트 {n}명",
+    "PasteTarget": "이미지를 붙여넣어 컬렉션 이미지를 바꿉니다"
+  },
   "CrudPage": {
+    "Image": "이미지",
+    "ImageHelp": "이 대화 상자에 이미지를 붙여넣거나 업로드하세요.",
+    "Upload": "업로드",
+    "UseGrid": "항목 그리드 사용",
     "CollectionName": "컬렉션 이름",
     "CollectionTitle": " 컬렉션",
     "Create": "만들기",

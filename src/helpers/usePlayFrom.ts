@@ -3,14 +3,16 @@ import { FromOptions, NotifType, playSources } from '@/enums'
 import { useToast } from '@/stores/notification'
 import useAlbum from '@/stores/pages/album'
 import useArtist from '@/stores/pages/artist'
+import useCollection from '@/stores/pages/collections'
 import usePlaylist from '@/stores/pages/playlist'
 import useQueue from '@/stores/queue'
 import useTracklist from '@/stores/queue/tracklist'
 import useSettingsStore from '@/stores/settings'
 
-import { FavTrackKind, Track } from '@/interfaces'
+import { Collection, FavTrackKind, Track } from '@/interfaces'
 import { getAlbumTracks, normalizeAlbumTracks } from '@/requests/album'
 import { getArtistTracks } from '@/requests/artists'
+import { getCollectionTracks } from '@/requests/collections'
 import { getFavTracks } from '@/requests/favorite'
 import { getFiles } from '@/requests/folders'
 import { getRandomTracks } from '@/requests/home'
@@ -176,5 +178,34 @@ export const playFrom = async (source: playSources, shuffle = false) => {
 
         case playSources.artist:
             utilPlayFromArtist(0, shuffle)
+            break
+
+        case playSources.collection: {
+            const collection = useCollection().collection
+            if (collection) playFromCollection(collection, shuffle)
+        }
     }
+}
+
+const COLLECTION_FIRST_PAGE = 50
+
+export async function playFromCollection(collection: Collection, shuffle = false) {
+    const queue = useQueue()
+    const tracklist = useTracklist()
+
+    const first = await getCollectionTracks(collection.id, 0, COLLECTION_FIRST_PAGE, shuffle)
+    if (!first.tracks.length) return
+
+    tracklist.setFromCollection(collection.name, collection.id, first.tracks, collection.extra.image)
+    queue.play()
+
+    const loaded = first.tracks.length
+    if (first.total <= loaded) return
+
+    const from = tracklist.from
+    const rest = await getCollectionTracks(collection.id, loaded, first.total - loaded, shuffle, first.seed)
+    // another queue was started while the rest loaded
+    if (tracklist.from !== from) return
+
+    tracklist.insertAt(rest.tracks, tracklist.tracklist.length)
 }

@@ -43,6 +43,8 @@ export function getSource(source: From) {
       return `mix:${source.mixid}.${source.sourcehash}`;
     case FromOptions.work:
       return `wk:${source.workhash}`;
+    case FromOptions.collection:
+      return `co:${source.id}`;
     default:
       return "";
   }
@@ -77,6 +79,8 @@ export function fromSource(source: string, info: SourceInfo, albumhash = ""): Fr
       return { type: FromOptions.library };
     case "wk":
       return { type: FromOptions.work, name, workhash: value, albumhash };
+    case "co":
+      return { type: FromOptions.collection, name, id: Number(value) };
     case "mix": {
       const dot = value.lastIndexOf(".");
       return {
