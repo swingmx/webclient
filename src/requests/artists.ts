@@ -1,5 +1,5 @@
 import { paths } from '@/config'
-import { Album, Artist, ClassicalPersonPage, ClassicalPersonWorks, ClassicalWork, Genre, Listening, StatItem, Track } from '@/interfaces'
+import { Album, Artist, ClassicalPersonPage, ClassicalPersonWorks, ClassicalWork, Genre, Listening, Track } from '@/interfaces'
 import { NotifType, useToast } from '@/stores/notification'
 import useAxios from './useAxios'
 import { useT } from '@/i18n'
@@ -18,7 +18,6 @@ export interface ArtistData {
     }
     genres: Genre[]
     listening: Listening | null
-    stats: StatItem[]
 }
 
 /**

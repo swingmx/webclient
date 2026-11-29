@@ -5,7 +5,7 @@ import { getAlbum, getAlbumsFromArtist, getAlbumVersions, getSimilarAlbums } fro
 
 import { paths } from '@/config'
 import { FuseTrackOptions } from '@/enums'
-import { Album, AlbumDisc, ClassicalWork, FuseResult, StatItem, Track, WorkPerformer } from '@/interfaces'
+import { Album, AlbumDisc, ClassicalWork, FuseResult, Listening, Track, WorkPerformer } from '@/interfaces'
 import { router, Routes } from '@/router'
 import { maxAbumCards } from '@/stores/content-width'
 import { useFuse } from '@/utils'
@@ -73,7 +73,7 @@ export default defineStore('album', {
         fetched_similar_hash: '',
         fetched_version_hash: '',
         fetched_other_hash: '',
-        stats: <StatItem[]>[],
+        listening: <Listening | null>null,
     }),
     actions: {
         /**
@@ -88,7 +88,7 @@ export default defineStore('album', {
             this.info = album.info
             this.copyright = album.copyright
             this.extra = album.extra
-            this.stats = album.stats
+            this.listening = album.listening ?? null
             this.artistAlbums = album.more_from
             this.otherVersions = album.other_versions
             this.extractColors()

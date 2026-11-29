@@ -918,12 +918,12 @@
       "Instrumentation": "Organico"
     },
     "Listening": {
-      "MostPlayedArtists": "I tuoi artisti più ascoltati",
-      "MostPlayedComposers": "I tuoi compositori più ascoltati",
       "ArtistRank": "Posizione tra gli artisti",
       "ComposerRank": "Posizione tra i compositori",
+      "AlbumRank": "Posizione tra gli album",
       "OfArtists": "su {n} artista | su {n} artisti",
       "OfComposers": "su {n} compositore | su {n} compositori",
+      "OfAlbums": "su {n} album | su {n} album",
       "TimeListened": "Tempo di ascolto",
       "AllTime": "da sempre",
       "ListenedAllTime": "ascoltato in totale",

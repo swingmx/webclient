@@ -3,7 +3,7 @@
         <div class="group">
             <div v-if="rank" class="card rank">
                 <template v-if="variant === 'programme'">
-                    <div class="label">{{ rank.of === 'composers' ? $t('Views.Listening.ComposerRank') : $t('Views.Listening.ArtistRank') }}</div>
+                    <div class="label">{{ rankTitle }}</div>
                     <div class="value serif">
                         {{ rank.position }}<sup>{{ ordinal(rank.position) }}</sup>
                     </div>
@@ -11,9 +11,7 @@
                 </template>
                 <template v-else>
                     <div class="ghost">{{ rank.position }}</div>
-                    <div class="top">
-                        {{ rank.of === 'composers' ? $t('Views.Listening.MostPlayedComposers') : $t('Views.Listening.MostPlayedArtists') }}
-                    </div>
+                    <div class="top">{{ rankTitle }}</div>
                     <div class="value">#{{ rank.position }}</div>
                     <div class="sub">{{ rankTotal }}</div>
                 </template>
@@ -44,6 +42,7 @@
         <div class="group wide">
             <component
                 :is="album ? 'RouterLink' : 'div'"
+                v-if="album !== undefined"
                 class="card"
                 :to="album ? { name: Routes.album, params: { albumhash: album.albumhash } } : undefined"
             >
@@ -90,7 +89,7 @@ import PlaySvg from '@/assets/icons/play.svg'
 
 const props = defineProps<{
     listening: Listening
-    // programme: classical pages; hero: artist pages
+    // programme: classical pages; hero: artist and album pages
     variant: 'programme' | 'hero'
 }>()
 
@@ -101,11 +100,17 @@ const album = computed(() => props.listening.top_album)
 const track = computed(() => props.listening.top_track)
 const work = computed(() => props.listening.top_work)
 
+const rankTitle = computed(() => {
+    if (rank.value?.of === 'composers') return t('Views.Listening.ComposerRank')
+    if (rank.value?.of === 'albums') return t('Views.Listening.AlbumRank')
+    return t('Views.Listening.ArtistRank')
+})
+
 const rankTotal = computed(() => {
     const total = rank.value?.total ?? 0
-    return rank.value?.of === 'composers'
-        ? t('Views.Listening.OfComposers', { n: total }, total)
-        : t('Views.Listening.OfArtists', { n: total }, total)
+    if (rank.value?.of === 'composers') return t('Views.Listening.OfComposers', { n: total }, total)
+    if (rank.value?.of === 'albums') return t('Views.Listening.OfAlbums', { n: total }, total)
+    return t('Views.Listening.OfArtists', { n: total }, total)
 })
 
 /**

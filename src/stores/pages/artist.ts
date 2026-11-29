@@ -11,7 +11,7 @@ import useCommandPalette from '@/stores/commandPalette'
 
 import { dropPage } from '@/composables/pageCache'
 import { paths } from '@/config'
-import { Album, Artist, ClassicalPersonPage, Genre, Listening, StatItem, Track } from '@/interfaces'
+import { Album, Artist, ClassicalPersonPage, Genre, Listening, Track } from '@/interfaces'
 import { maxAbumCards } from '@/stores/content-width'
 import useSettingsStore from '@/stores/settings'
 import setColorsToStore from '@/utils/colortools/setColorsToStore'
@@ -61,7 +61,6 @@ export default defineStore('artistPage', {
             btn: '',
         },
         fetched_similar_hash: '',
-        stats: <StatItem[]>[],
         listening: <Listening | null>null,
         // a local image shown until its upload is saved
         imageOverride: <string | null>null,
@@ -88,13 +87,12 @@ export default defineStore('artistPage', {
             this.type = 'artist'
             this.person = null
             if (data.artist?.artisthash !== this.info.artisthash) this.imageOverride = null
-            const { artist, tracks, stats, albums, listening } = data
+            const { artist, tracks, albums, listening } = data
             this.listening = listening ?? null
             this.info = artist
             this.tracks = tracks
 
             this.setAlbums(albums)
-            this.setStats(stats)
             this.extractColors()
         },
         setAlbums(srcalbums: { [key: string]: Album[] }) {
@@ -104,10 +102,6 @@ export default defineStore('artistPage', {
             this.singles = singles_and_eps
             this.appearances = appearances
             this.compilations = compilations
-        },
-        setStats(stats: StatItem[]) {
-            this.stats = []
-            this.stats = stats
         },
         async fetchSimilarArtists() {
             if (this.fetched_similar_hash === this.info.artisthash) return

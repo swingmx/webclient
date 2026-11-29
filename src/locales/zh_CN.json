@@ -917,12 +917,12 @@
       "Instrumentation": "编制"
     },
     "Listening": {
-      "MostPlayedArtists": "你最常听的艺术家",
-      "MostPlayedComposers": "你最常听的作曲家",
       "ArtistRank": "艺术家排名",
       "ComposerRank": "作曲家排名",
+      "AlbumRank": "专辑排名",
       "OfArtists": "共 {n} 位艺术家",
       "OfComposers": "共 {n} 位作曲家",
+      "OfAlbums": "共 {n} 张专辑",
       "TimeListened": "收听时长",
       "AllTime": "全部时间",
       "ListenedAllTime": "累计收听",

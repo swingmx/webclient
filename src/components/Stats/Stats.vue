@@ -38,19 +38,10 @@ interface StatsItem {
     image?: string
 }
 
-const props = defineProps<{
-    items?: StatsItem[]
-}>()
-
 const statItems = ref<StatsItem[]>([])
 const date = ref<string | null>(null)
 
 onMounted(async () => {
-    if (props.items) {
-        statItems.value = props.items
-        return
-    }
-
     const res = await getStats()
     if (res.status == 200) {
         statItems.value = res.data.stats

@@ -47,7 +47,7 @@ import Header from '@/components/AlbumView/main.vue'
 import AlbumsFetcher from '@/components/ArtistView/AlbumsFetcher.vue'
 import CardScroller from '@/components/shared/CardScroller.vue'
 import SongItem from '@/components/shared/SongItem.vue'
-import Stats from '@/components/Stats/Stats.vue'
+import ListeningStats from '@/components/shared/ListeningStats.vue'
 
 import { dropSources } from '@/enums'
 import { isSmall } from '@/stores/content-width'
@@ -70,7 +70,7 @@ interface ScrollerItem {
         | typeof GenreBanner
         | typeof CardScroller
         | typeof AlbumsFetcher
-        | typeof Stats
+        | typeof ListeningStats
         | typeof AlbumDiscBar
         | typeof AlbumWork
         | typeof PeopleGrid
@@ -154,10 +154,8 @@ function getWorkItems() {
 function getStatsComponent(): ScrollerItem {
     return {
         id: 'album-stats',
-        component: Stats,
-        props: {
-            items: album.stats,
-        },
+        component: ListeningStats,
+        props: { listening: album.listening, variant: 'hero' },
     }
 }
 function getArtistAlbumComponents(): ScrollerItem[] {
@@ -258,7 +256,7 @@ const scrollerItems = computed(() => {
         components.push(fetched_similar_hash)
     }
 
-    if (album.stats.length) {
+    if (album.listening) {
         components.push(getStatsComponent())
     }
 
@@ -357,11 +355,6 @@ onBeforeRouteUpdate(async to => {
 
     .songlist-item {
         grid-template-columns: 1.75rem 1fr 1fr 7.5rem;
-    }
-
-    .statshead {
-        padding: $medium;
-        padding-top: 2rem;
     }
 }
 </style>

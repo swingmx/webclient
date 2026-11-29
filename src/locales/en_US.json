@@ -917,12 +917,12 @@
       "Instrumentation": "Instrumentation"
     },
     "Listening": {
-      "MostPlayedArtists": "Your most played artists",
-      "MostPlayedComposers": "Your most played composers",
       "ArtistRank": "Artist rank",
       "ComposerRank": "Composer rank",
+      "AlbumRank": "Album rank",
       "OfArtists": "of {n} artist | of {n} artists",
       "OfComposers": "of {n} composer | of {n} composers",
+      "OfAlbums": "of {n} album | of {n} albums",
       "TimeListened": "Time listened",
       "AllTime": "all time",
       "ListenedAllTime": "listened all time",

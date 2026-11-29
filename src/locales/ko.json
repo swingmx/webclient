@@ -917,12 +917,12 @@
       "Instrumentation": "편성"
     },
     "Listening": {
-      "MostPlayedArtists": "가장 많이 들은 아티스트",
-      "MostPlayedComposers": "가장 많이 들은 작곡가",
       "ArtistRank": "아티스트 순위",
       "ComposerRank": "작곡가 순위",
+      "AlbumRank": "앨범 순위",
       "OfArtists": "아티스트 {n}명 중",
       "OfComposers": "작곡가 {n}명 중",
+      "OfAlbums": "앨범 {n}개 중",
       "TimeListened": "감상 시간",
       "AllTime": "전체 기간",
       "ListenedAllTime": "전체 감상 시간",

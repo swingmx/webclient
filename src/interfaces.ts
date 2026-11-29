@@ -316,7 +316,7 @@ export interface PersonAlbumSections {
 export interface ListeningRank {
     position: number
     total: number
-    of: 'artists' | 'composers'
+    of: 'artists' | 'composers' | 'albums'
 }
 
 export interface Listening {
@@ -325,8 +325,8 @@ export interface Listening {
     lastplayed: number
     lastplayed_ago: string | null
     rank: ListeningRank | null
-    top_album: { albumhash: string; title: string; image: string; artist: string | null; playduration: number } | null
-    // artist pages
+    top_album?: { albumhash: string; title: string; image: string; artist: string | null; playduration: number } | null
+    // artist and album pages
     top_track?: { trackhash: string; title: string; image: string; playduration: number } | null
     // composer and performer pages
     top_work?: {
@@ -646,13 +646,6 @@ export interface UserSimplified {
 
 export interface User extends UserSimplified {
     roles: string[]
-}
-
-export interface StatItem {
-    cssclass: string
-    value: string
-    text: string
-    image?: string
 }
 
 // License

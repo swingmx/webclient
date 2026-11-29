@@ -1,5 +1,5 @@
 import { paths } from '@/config'
-import { Album, ClassicalWork, StatItem, Track, WorkPerformer } from '@/interfaces'
+import { Album, ClassicalWork, Listening, Track, WorkPerformer } from '@/interfaces'
 import { NotifType, useToast } from '@/stores/notification'
 import useAxios from './useAxios'
 import { useT } from '@/i18n'
@@ -28,7 +28,7 @@ const getAlbumData = async (albumhash: string, albumlimit: number) => {
             track_total: number
             avg_bitrate: number
         }
-        stats: StatItem[]
+        listening: Listening | null
         more_from: {
             [key: string]: Album[]
         }
