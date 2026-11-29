@@ -19,6 +19,8 @@ export default defineConfig({
     svgLoader(),
     VitePWA({
       registerType: "autoUpdate",
+      selfDestroying: true,
+      // keeps serving the self-destroying worker in dev so old dev workers get cleared
       devOptions: {
         enabled: true,
       },
