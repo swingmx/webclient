@@ -152,20 +152,13 @@ export async function deleteCollection(collection_id: number) {
     return false
 }
 
-export async function getCollectionTracks(collection_id: number, start: number, limit: number, shuffle: boolean, seed?: number | null) {
+export async function getCollectionTracks(collection_id: number) {
     const { data, status } = await useAxios({
-        url:
-            baseCollectionUrl +
-            `/${collection_id}/tracks?start=${start}&limit=${limit}&shuffle=${shuffle}` +
-            (seed == null ? '' : `&seed=${seed}`),
+        url: baseCollectionUrl + `/${collection_id}/tracks`,
         method: 'GET',
     })
 
-    if (status == 200) {
-        return data as { tracks: Track[]; total: number; seed: number | null }
-    }
-
-    return { tracks: [], total: 0, seed: null }
+    return status == 200 ? (data.tracks as Track[]) : []
 }
 
 export async function setCollectionImage(collection_id: number, image?: Blob) {

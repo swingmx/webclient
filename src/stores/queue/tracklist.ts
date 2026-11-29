@@ -275,10 +275,7 @@ export default defineStore('tracklist', {
         insertAt(tracks: Track[], index: number) {
             const remote = useRemote()
 
-            // spread in chunks: a very long list overflows the argument limit
-            for (let i = 0; i < tracks.length; i += 10000) {
-                this.tracklist.splice(index + i, 0, ...tracks.slice(i, i + 10000))
-            }
+            this.tracklist.splice(index, 0, ...tracks)
             if (remote.routes()) remote.inserted(tracks, index)
             this.indexMissingWorks(tracks)
 

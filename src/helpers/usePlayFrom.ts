@@ -187,25 +187,14 @@ export const playFrom = async (source: playSources, shuffle = false) => {
     }
 }
 
-const COLLECTION_FIRST_PAGE = 50
-
 export async function playFromCollection(collection: Collection, shuffle = false) {
     const queue = useQueue()
     const tracklist = useTracklist()
 
-    const first = await getCollectionTracks(collection.id, 0, COLLECTION_FIRST_PAGE, shuffle)
-    if (!first.tracks.length) return
+    const tracks = await getCollectionTracks(collection.id)
+    if (!tracks.length) return
 
-    tracklist.setFromCollection(collection.name, collection.id, first.tracks, collection.extra.image)
+    tracklist.setFromCollection(collection.name, collection.id, tracks, collection.extra.image)
+    if (shuffle) tracklist.toggleShuffle(-1)
     queue.play()
-
-    const loaded = first.tracks.length
-    if (first.total <= loaded) return
-
-    const from = tracklist.from
-    const rest = await getCollectionTracks(collection.id, loaded, first.total - loaded, shuffle, first.seed)
-    // another queue was started while the rest loaded
-    if (tracklist.from !== from) return
-
-    tracklist.insertAt(rest.tracks, tracklist.tracklist.length)
 }
