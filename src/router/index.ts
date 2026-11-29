@@ -26,7 +26,6 @@ const FavoriteTracks = () => import('@/views/FavoriteTracks.vue')
 const PlaylistView = () => import('@/views/PlaylistView/index.vue')
 const ArtistDiscographyView = () => import('@/views/ArtistDiscography.vue')
 const ArtistWorksView = () => import('@/views/ArtistWorks.vue')
-const ClassicalHomeView = () => import('@/views/ClassicalHome.vue')
 const ClassicalWorksView = () => import('@/views/ClassicalWorks.vue')
 const ClassicalComposersView = () => import('@/views/ClassicalComposers.vue')
 const FavoriteCardScroller = () => import('@/views/FavoriteCardScroller.vue')
@@ -210,9 +209,7 @@ const favoriteComposers = {
 
 const classicalHome = {
     path: '/classical',
-    name: 'ClassicalHome',
-    meta: { keepAlive: true, stores: [] },
-    component: ClassicalHomeView,
+    redirect: '/',
 }
 
 const classicalWorks = {
@@ -357,7 +354,6 @@ const Routes = {
     favoriteArtists: favoriteArtists.name,
     favoriteWorks: favoriteWorks.name,
     favoriteComposers: favoriteComposers.name,
-    classicalHome: classicalHome.name,
     classicalWorks: classicalWorks.name,
     classicalAlbums: classicalAlbums.name,
     classicalComposers: classicalComposers.name,

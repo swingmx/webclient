@@ -9,15 +9,15 @@
                         : $t('Views.PlaylistList.Description', { n: pStore.playlists.length })
                 }}
                 <div class="playlistcontrols">
-                    <div v-if="pStore.savedMixesCount" class="playlisttabs">
-                        <button :class="{ active: !showingMixes }" @click="setTab('playlists')">
-                            {{ $t('Common.Playlists') }} <span class="count">{{ pStore.playlists.length }}</span>
-                        </button>
-                        <button :class="{ active: showingMixes }" @click="setTab('mixes')">
-                            {{ $t('Views.PlaylistList.SavedMixes') }}
-                            <span class="count">{{ pStore.savedMixesCount }}</span>
-                        </button>
-                    </div>
+                    <PillTabs
+                        v-if="pStore.savedMixesCount"
+                        :items="[
+                            { key: 'playlists', title: $t('Common.Playlists'), count: pStore.playlists.length },
+                            { key: 'mixes', title: $t('Views.PlaylistList.SavedMixes'), count: pStore.savedMixesCount },
+                        ]"
+                        :model-value="showingMixes ? 'mixes' : 'playlists'"
+                        @update:model-value="setTab"
+                    />
                     <form spellcheck="false" @submit.prevent="() => {}">
                         <input
                             id="playlistsearch"
@@ -76,6 +76,7 @@ import PlaylistCardGroup from '@/components/PlaylistsList/PlaylistCardGroup.vue'
 import CardRow from '@/components/shared/CardRow.vue'
 import Header from '@/components/shared/GenericHeader.vue'
 import NoItems from '@/components/shared/NoItems.vue'
+import PillTabs from '@/components/shared/PillTabs.vue'
 import useModalStore from '@/stores/modal'
 import { useT } from '@/i18n'
 
@@ -100,7 +101,7 @@ watch(
     { immediate: true }
 )
 
-function setTab(tab: 'playlists' | 'mixes') {
+function setTab(tab: string) {
     input.value = ''
     router.replace({ query: tab === 'mixes' ? { tab } : {} })
 }
@@ -167,33 +168,6 @@ const playlists = computed(() => {
         align-items: center;
         gap: $medium;
         margin-top: 1rem;
-    }
-
-    .playlisttabs {
-        display: flex;
-        gap: $smaller;
-        padding: $smaller;
-        border-radius: 2rem;
-        background-color: $gray5;
-
-        button {
-            border-radius: 2rem;
-            padding: $small 1rem;
-            background: transparent;
-            color: $white;
-            font-weight: 600;
-
-            .count {
-                margin-left: $smaller;
-                font-weight: 500;
-                opacity: 0.6;
-            }
-
-            &.active {
-                background-color: $white;
-                color: $black;
-            }
-        }
     }
 
     .savedmixes {

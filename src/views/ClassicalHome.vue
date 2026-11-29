@@ -1,18 +1,12 @@
 <template>
-    <div v-if="page" class="content-page classical-home">
-        <GenericHeader>
-            <template #name>{{ $t('Views.ClassicalHome.Title') }}</template>
-            <template #description>{{ $t('Views.ClassicalHome.Description') }}</template>
-            <template #right>
-                <div class="stats">
-                    <span class="chip">{{ $t('Views.ClassicalHome.Albums', { n: page.album_count }, page.album_count) }}</span>
-                    <span class="chip">{{ $t('Views.ClassicalHome.Tracks', { n: page.track_count }, page.track_count) }}</span>
-                    <span v-if="page.seconds_listened" class="chip">
-                        {{ $t('Views.ClassicalHome.Listened', { time: formatSeconds(page.seconds_listened, true) }) }}
-                    </span>
-                </div>
-            </template>
-        </GenericHeader>
+    <div v-if="page" class="classical-home">
+        <div class="stats">
+            <span class="chip">{{ $t('Views.ClassicalHome.Albums', { n: page.album_count }, page.album_count) }}</span>
+            <span class="chip">{{ $t('Views.ClassicalHome.Tracks', { n: page.track_count }, page.track_count) }}</span>
+            <span v-if="page.seconds_listened" class="chip">
+                {{ $t('Views.ClassicalHome.Listened', { time: formatSeconds(page.seconds_listened, true) }) }}
+            </span>
+        </div>
 
         <section v-if="page.continue_listening.length">
             <div class="heading">{{ $t('Views.ClassicalHome.ContinueListening') }}</div>
@@ -153,13 +147,11 @@ import useClassicalHome from '@/stores/classicalHome'
 import useQueue from '@/stores/queue'
 import useTracklist from '@/stores/queue/tracklist'
 import formatSeconds from '@/utils/useFormatSeconds'
-import updatePageTitle from '@/utils/updatePageTitle'
 
 import PlaySvg from '@/assets/icons/play.svg'
 import PeopleGrid from '@/components/Classical/PeopleGrid.vue'
 import WorkList from '@/components/Classical/WorkList.vue'
 import CardScroller from '@/components/shared/CardScroller.vue'
-import GenericHeader from '@/components/shared/GenericHeader.vue'
 
 // favorite works show beside recently added only when they fill the column
 const FAVORITES_MIN = 5
@@ -193,7 +185,6 @@ async function resume(item: ContinueItem) {
 }
 
 onMounted(async () => {
-    updatePageTitle(t('Views.ClassicalHome.Title'))
     updateCardWidth()
     await home.fetch(maxAbumCards.value + 2)
 })
@@ -201,9 +192,13 @@ onMounted(async () => {
 
 <style lang="scss">
 .classical-home {
-    height: 100%;
-    overflow: auto;
     padding-bottom: 4rem;
+
+    .stats {
+        // pulls up over the header's empty after-slot margin
+        margin: -2rem 0 1rem;
+        padding-left: $medium;
+    }
 
     .stats,
     .chips {

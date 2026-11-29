@@ -1,27 +1,42 @@
 <template>
     <div class="homepageview content-page">
         <GenericHeader>
-            <template #name>{{ $t('HomeView.Title') }}</template>
-            <template #description>{{ getGreetings(auth.user.username) }}</template>
+            <template #name>{{ classical ? $t('Views.ClassicalHome.Title') : $t('HomeView.Title') }}</template>
+            <template #description>
+                {{ classical ? $t('Views.ClassicalHome.Description') : getGreetings(auth.user.username) }}
+            </template>
+            <template v-if="settings.classical_on" #right>
+                <PillTabs
+                    v-model="settings.home_tab"
+                    :items="[
+                        { key: 'home', title: $t('HomeView.Title') },
+                        { key: 'classical', title: $t('LeftSidebar.NavItems.Classical') },
+                    ]"
+                />
+            </template>
         </GenericHeader>
-        <Browse />
+        <ClassicalHome v-if="classical" />
+        <template v-else>
+            <Browse />
 
-        <PageItem
-            v-for="item in home.homepageItems"
-            :key="item.path"
-            :title="item.title || ''"
-            :description="item.description"
-            :items="item.items"
-            :play-source="playSources.mix"
-            :route="item.path"
-            :see-all-text="item.seeAllText"
-        />
+            <PageItem
+                v-for="item in home.homepageItems"
+                :key="item.path"
+                :title="item.title || ''"
+                :description="item.description"
+                :items="item.items"
+                :play-source="playSources.mix"
+                :route="item.path"
+                :see-all-text="item.seeAllText"
+            />
+        </template>
     </div>
 </template>
 
 <script setup lang="ts">
-import { nextTick, onMounted } from 'vue'
+import { computed, defineAsyncComponent, nextTick, watch } from 'vue'
 import useAuth from '@/stores/auth'
+import useSettings from '@/stores/settings'
 
 import { playSources } from '@/enums'
 import { updateCardWidth } from '@/stores/content-width'
@@ -30,12 +45,17 @@ import updatePageTitle from '@/utils/updatePageTitle'
 
 import Browse from '@/components/HomeView/Browse.vue'
 import PageItem from '@/components/shared/CardScroller.vue'
+import PillTabs from '@/components/shared/PillTabs.vue'
 import GenericHeader from '@/components/shared/GenericHeader.vue'
 import { useT } from '@/i18n'
 
 const { t } = useT()
 const home = useHome()
 const auth = useAuth()
+const settings = useSettings()
+const ClassicalHome = defineAsyncComponent(() => import('@/views/ClassicalHome.vue'))
+
+const classical = computed(() => settings.classical_on && settings.home_tab === 'classical')
 
 function getGreetings(username: string) {
     username = username ? username : ''
@@ -56,12 +76,21 @@ function getGreetings(username: string) {
     }
 }
 
-onMounted(async () => {
-    updatePageTitle(t('HomeView.title'))
-    await home.fetchAll()
-    await nextTick()
-    updateCardWidth()
-})
+function setTitle() {
+    updatePageTitle(classical.value ? t('Views.ClassicalHome.Title') : t('HomeView.title'))
+}
+
+watch(
+    classical,
+    async () => {
+        setTitle()
+        if (classical.value) return
+        await home.fetchAll()
+        await nextTick()
+        updateCardWidth()
+    },
+    { immediate: true }
+)
 </script>
 
 <style lang="scss">

@@ -98,6 +98,7 @@ export default defineStore('settings', {
         classical_enabled: false,
         // last known classical_on, kept across reloads
         classical_available: false,
+        home_tab: 'home',
     }),
     actions: {
         mapDbSettings(settings: DBSettings) {
