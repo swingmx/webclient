@@ -3,9 +3,13 @@
         <template #header>
             <header v-if="info" class="collection-header">
                 <div class="mosaic" :title="$t('CollectionView.PasteTarget')" @click="pasteTarget?.focus()">
-                    <img v-if="info.extra.image" :src="paths.images.collection + info.extra.image" />
+                    <img
+                        v-if="collection.localImage || info.extra.image"
+                        :src="collection.localImage || paths.images.collection + info.extra.image"
+                        :style="blurhashStyle(info.extra.blurhash)"
+                    />
                     <div v-else class="empty"></div>
-                    <PasteTarget ref="pasteTarget" :label="$t('CollectionView.PasteTarget')" @image="uploadImage" @enter="updatePage" />
+                    <PasteTarget ref="pasteTarget" :label="$t('CollectionView.PasteTarget')" @image="updatePage" @enter="updatePage()" />
                 </div>
                 <div class="about">
                     <section class="text">
@@ -22,7 +26,7 @@
                             class="shufflebtn-rect circular"
                             :title="$t('CollectionView.Edit')"
                             :aria-label="$t('CollectionView.Edit')"
-                            @click="updatePage"
+                            @click="updatePage()"
                         >
                             <PencilSvg class="edit-icon" />
                         </button>
@@ -43,6 +47,7 @@
 </template>
 
 <script setup lang="ts">
+import blurhashStyle from '@/utils/blurhashStyle'
 import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 
@@ -56,7 +61,6 @@ import CardGridPage from '@/views/SearchView/CardGridPage.vue'
 import { paths } from '@/config'
 import { playSources } from '@/enums'
 import { useT } from '@/i18n'
-import { setCollectionImage } from '@/requests/collections'
 import useModal from '@/stores/modal'
 import useCollection from '@/stores/pages/collections'
 
@@ -86,16 +90,10 @@ onMounted(async () => {
     collection.fetchCollection(collection_id)
 })
 
-async function uploadImage(file: File) {
-    if (!info.value) return
-
-    const extra = await setCollectionImage(info.value.id, file)
-    if (extra) info.value.extra = extra
-}
-
-function updatePage() {
+function updatePage(image: File | null = null) {
     modal.showCollectionModal({
         collection: collection.collection,
+        image,
     })
 }
 

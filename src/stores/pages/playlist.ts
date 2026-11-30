@@ -79,12 +79,16 @@ export default defineStore('playlist-tracks', {
          * @param info Playlist info
          */
         updatePInfo(info: Playlist) {
-            const { duration, count, images } = this.info
+            const { duration, count, images, image } = this.info
 
             this.info = info
             this.info = { ...this.info, duration, count, images }
             this.createImageLink()
-            this.extractColors()
+
+            // the server saves a new image after it answers
+            const local = info.has_image && image?.startsWith('blob:') ? image : undefined
+            if (local) this.info.image = local
+            this.extractColors(local)
         },
 
         extractColors(img_url?: string) {

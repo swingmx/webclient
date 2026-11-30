@@ -7,7 +7,10 @@
         </footer>
     </form>
     <form v-else class="m-dialog" @submit.prevent="submit" @paste="onPaste">
-        <div class="m-body">
+        <div v-if="cropFile" class="m-body">
+            <ImageCrop :file="cropFile" @done="onCropped" @cancel="cropFile = null" />
+        </div>
+        <div v-show="!cropFile" class="m-body">
             <section v-if="collection">
                 <div class="m-label">{{ $t('CrudPage.Image') }}</div>
                 <div class="crud-image">
@@ -48,7 +51,7 @@
                 />
             </section>
         </div>
-        <footer class="m-footer">
+        <footer v-show="!cropFile" class="m-footer">
             <button type="button" class="m-btn ghost" @click="emit('hideModal')">{{ $t('ConfirmModal.Cancel') }}</button>
             <button type="submit" class="m-btn primary">
                 {{ collection ? $t('CrudPage.Update') : $t('CrudPage.Create') }}
@@ -64,6 +67,8 @@ import { paths } from '@/config'
 import { Collection } from '@/interfaces'
 import { createNewCollection, deleteCollection, setCollectionImage, updateCollection } from '@/requests/collections'
 import { firstImage } from '@/utils/imageFiles'
+import useCollection from '@/stores/pages/collections'
+import ImageCrop from '../shared/ImageCrop.vue'
 import { router } from '@/router'
 import { NotifType, Notification } from '@/stores/notification'
 import { useT } from '@/i18n'
@@ -76,6 +81,7 @@ const props = defineProps<{
     type?: string
     extra?: any
     delete?: boolean
+    image?: File | null
 }>()
 
 const emit = defineEmits<{
@@ -88,25 +94,36 @@ emit('setTitle', (props.collection ? (props.delete ? t('CrudPage.DeleteTitle') :
 // a picked or pasted file, or 'grid' to go back to the item grid
 const image = ref<File | 'grid' | null>(null)
 const fileInput = ref<HTMLInputElement>()
+// an image waiting to be cropped; one pasted on the header opens straight in the crop
+const cropFile = ref<File | null>(props.image ?? null)
+const store = useCollection()
 
 const picked = computed(() => (image.value instanceof File ? URL.createObjectURL(image.value) : ''))
 const preview = computed(() => {
     if (picked.value) return picked.value
-    if (image.value === 'grid' || !props.collection?.extra.image) return ''
-    return paths.images.collection + props.collection.extra.image
+    if (image.value === 'grid') return ''
+    if (store.localImage) return store.localImage
+    return props.collection?.extra.image ? paths.images.collection + props.collection.extra.image : ''
 })
 
 onBeforeUnmount(() => picked.value && URL.revokeObjectURL(picked.value))
 
 function onPick(e: Event) {
-    image.value = firstImage((e.target as HTMLInputElement).files) || image.value
+    const input = e.target as HTMLInputElement
+    cropFile.value = firstImage(input.files)
+    input.value = ''
+}
+
+function onCropped(file: File) {
+    cropFile.value = null
+    image.value = file
 }
 
 function onPaste(e: ClipboardEvent) {
     const file = props.collection && firstImage(e.clipboardData?.files)
     if (!file) return
     e.preventDefault()
-    image.value = file
+    cropFile.value = file
 }
 
 async function submit(e: Event) {
@@ -147,7 +164,12 @@ async function submit(e: Event) {
 
             if (image.value) {
                 const extra = await setCollectionImage(props.collection.id, image.value === 'grid' ? undefined : image.value)
-                if (extra) props.collection.extra = extra
+                if (extra) {
+                    props.collection.extra = extra
+                    // the server saves an uploaded file after it answers
+                    if (store.localImage) URL.revokeObjectURL(store.localImage)
+                    store.localImage = image.value === 'grid' ? null : URL.createObjectURL(image.value)
+                }
             }
             new Notification(t('CrudPage.UpdateNotification'), NotifType.Success)
             emit('hideModal')

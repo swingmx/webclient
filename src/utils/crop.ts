@@ -64,7 +64,7 @@ export async function loadCrop(file: Blob): Promise<Crop> {
 }
 
 /**
- * Renders the cropped square as a png of at most `size` px.
+ * Renders the cropped square as a webp of at most `size` px (a png where the browser cannot encode webp).
  */
 export async function renderCrop(crop: Crop, size = 512): Promise<Blob> {
     const img = new Image()
@@ -81,6 +81,6 @@ export async function renderCrop(crop: Crop, size = 512): Promise<Blob> {
     canvas.getContext('2d')!.drawImage(img, sx, sy, side, side, 0, 0, out, out)
 
     return await new Promise((resolve, reject) =>
-        canvas.toBlob(blob => (blob ? resolve(blob) : reject(new Error('could not render crop'))), 'image/png')
+        canvas.toBlob(blob => (blob ? resolve(blob) : reject(new Error('could not render crop'))), 'image/webp', 0.9)
     )
 }

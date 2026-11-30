@@ -5,9 +5,12 @@ import { defineStore } from 'pinia'
 export default defineStore('collections', {
     state: () => ({
         collection: <Collection | null>null,
+        // a just uploaded image, shown until the collection is fetched again with the saved one
+        localImage: <string | null>null,
     }),
     actions: {
         async fetchCollection(collection_id: string) {
+            if (String(this.collection?.id) !== String(collection_id)) this.localImage = null
             this.collection = await getCollection(collection_id)
         },
         async removeLocalItem(item: Album | Artist, type: 'album' | 'artist') {

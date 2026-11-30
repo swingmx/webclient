@@ -29,7 +29,7 @@ const draft = ref<Crop | null>(null)
 async function apply() {
     if (!draft.value) return
     const blob = await renderCrop(draft.value)
-    emit('done', new File([blob], 'image.png', { type: 'image/png' }))
+    emit('done', new File([blob], 'image', { type: blob.type }))
 }
 
 /**

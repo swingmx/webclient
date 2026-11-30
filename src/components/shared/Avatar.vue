@@ -2,7 +2,7 @@
     <img
         v-if="image"
         class="useravatar"
-        :src="paths.images.user + image"
+        :src="image.startsWith('blob:') ? image : paths.images.user + image"
         :width="size || 80"
         :height="size || 80"
         :alt="name"

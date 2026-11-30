@@ -503,6 +503,7 @@ export interface Collection {
         description: string
         image?: string
         custom_image?: boolean
+        blurhash?: string
     }
 }
 

@@ -30,15 +30,6 @@ export interface ArtistEdits {
 
 let saveQueue: Promise<void> = Promise.resolve()
 
-/**
- * Resolves once `url` is loaded, or failed to load.
- */
-function preloadImage(url: string) {
-    const img = new Image()
-    img.src = url
-    return img.decode().catch(() => {})
-}
-
 function showError(res: { data?: any }) {
     useToast().showNotification(res.data?.msg || t('Common.NotificationError'), NotifType.Error)
 }
@@ -64,6 +55,7 @@ export default defineStore('artistPage', {
         listening: <Listening | null>null,
         // a local image shown until its upload is saved
         imageOverride: <string | null>null,
+        imageOverrideFor: '',
     }),
     getters: {
         imageUrl(): string {
@@ -79,14 +71,14 @@ export default defineStore('artistPage', {
                 this.type = data.type
                 this.person = data
                 // the artist editor works on `info`, so it edits this person rather than the last artist
-                if (data.artisthash !== this.info.artisthash) this.imageOverride = null
+                if (data.artisthash !== this.imageOverrideFor) this.imageOverride = null
                 this.info = <Artist>{ artisthash: data.artisthash, name: data.name, image: data.image ?? '' }
                 return
             }
 
             this.type = 'artist'
             this.person = null
-            if (data.artist?.artisthash !== this.info.artisthash) this.imageOverride = null
+            if (data.artist?.artisthash !== this.imageOverrideFor) this.imageOverride = null
             const { artist, tracks, albums, listening } = data
             this.listening = listening ?? null
             this.info = artist
@@ -112,6 +104,7 @@ export default defineStore('artistPage', {
             setColorsToStore(this, this.imageUrl, true)
         },
         setBgColor() {
+            if (this.imageOverride) return
             const colors = this.info.color
             this.colors.bg = colors ? colors : ''
         },
@@ -142,6 +135,7 @@ export default defineStore('artistPage', {
 
             if (blobUrl) {
                 this.imageOverride = blobUrl
+                this.imageOverrideFor = hash
                 this.extractColors()
             }
             if (edits.name !== undefined) this.info.display_name = edits.name
@@ -157,11 +151,10 @@ export default defineStore('artistPage', {
 
                 if (!saved) showError(res)
 
+                // a saved image stays on its local copy: the server saves the file after it answers
                 if (blobUrl) {
-                    if (saved) await preloadImage(paths.images.artist.large + res.data.image)
-
-                    if (showsImage()) {
-                        const { image, color, blurhash } = saved ? res.data : before
+                    if (!saved && showsImage()) {
+                        const { image, color, blurhash } = before
                         Object.assign(this.info, { image, color, blurhash })
                         this.imageOverride = null
                         this.extractColors()
@@ -199,10 +192,15 @@ export default defineStore('artistPage', {
             // cached pages of old and new members would come back with a stale collective pill
             for (const member of new Set([...before, ...members])) dropPage(`/artists/${member}`)
 
+            if (image) {
+                this.imageOverride = URL.createObjectURL(image)
+                this.imageOverrideFor = hash
+            }
+
             if (this.info.artisthash === hash) {
                 if (saved.deleted) return true
                 // the collective's own tracks and albums changed with its members
-                this.imageOverride = null
+                if (!image) this.imageOverride = null
                 await this.getData(hash)
             } else if (!this.info.members) {
                 // an artist's page is open: add, update or remove this collective's pill in place

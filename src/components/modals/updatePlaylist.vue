@@ -163,7 +163,7 @@ function update_playlist(e: Event) {
 
     clicked.value = true
 
-    formData.append('image', image.value)
+    if (image.value) formData.set('image', image.value)
     formData.append('settings', JSON.stringify(pStore.info.settings))
 
     if (name && name.toString().trim() !== '') {

@@ -120,7 +120,8 @@ export default defineStore('authStore', {
             const res = await updateUserImage(image)
 
             if (res.status === 200) {
-                this.user = res.data
+                // the server saves the file after it answers
+                this.user = { ...res.data, image: URL.createObjectURL(image) }
                 return true
             }
 
