@@ -22,8 +22,7 @@ const imageRoutes = {
         original: '/thumbnail/original/',
         large: '/thumbnail/',
         medium: '/thumbnail/medium/',
-        smallish: '/thumbnail/small/',
-        small: '/thumbnail/xsmall/',
+        small: '/thumbnail/small/',
     },
     artist: {
         large: '/artist/',
@@ -242,7 +241,6 @@ export const paths = {
     images: {
         thumb: {
             small: baseImgUrl + imageRoutes.thumb.small,
-            smallish: baseImgUrl + imageRoutes.thumb.smallish,
             large: baseImgUrl + imageRoutes.thumb.large,
             medium: baseImgUrl + imageRoutes.thumb.medium,
             original: baseImgUrl + imageRoutes.thumb.original,
