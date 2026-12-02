@@ -219,13 +219,9 @@
     "Kicker": "Collection",
     "Edit": "Edit",
     "AlbumCount": "{n} album | {n} albums",
-    "ArtistCount": "{n} artist | {n} artists",
-    "PasteTarget": "Paste an image to replace the collection image"
+    "ArtistCount": "{n} artist | {n} artists"
   },
   "CrudPage": {
-    "Image": "Image",
-    "ImageHelp": "Paste an image anywhere in this dialog, or upload one.",
-    "Upload": "Upload",
     "UseGrid": "Use item grid",
     "CollectionName": "Collection name",
     "CollectionTitle": " Collection",
@@ -253,35 +249,22 @@
     "Artists": "Artists",
     "Back": "Back",
     "Cancel": "Cancel",
-    "Change": "Change",
-    "CollectiveImageHelp": "Drop or paste an image anywhere in this dialog to replace the current image.",
     "CollectiveTitle": "Edit collective",
     "ConfirmDelete": "Click again to delete",
     "Create": "Create",
-    "Crop": "Crop",
     "CropSubtitle": "Square, 1:1",
     "CropTitle": "Crop image",
-    "CurrentImage": "Current image",
     "DeleteCollective": "Delete collective",
     "DisplayName": "Display name",
     "DisplayNameHelp": "Shown only on the artist page. Leave empty to use the default.",
     "DragToReposition": "Drag to reposition",
-    "DropSubtitle": "You'll crop it to a square next",
-    "DropTitle": "Drop to use as artist image",
     "EditArtist": "Edit artist",
-    "GridImage": "Member grid",
-    "Image": "Image",
-    "ImageHelp": "Drop or paste an image anywhere in this dialog.",
     "Name": "Name",
     "NewCollectiveTitle": "New collective",
-    "NewImage": "New image",
     "NoArtists": "No artists found",
-    "PasteTarget": "Paste an image to replace the artist image",
     "RemoveArtist": "Remove {artist}",
     "Save": "Save",
     "Title": "Edit artist",
-    "Unsaved": "Unsaved",
-    "Upload": "Upload",
     "UseGrid": "Use member grid",
     "Zoom": "Zoom"
   },
@@ -892,7 +875,6 @@
     "PlayNextSong": "play next song"
   },
   "UpdatePlaylist": {
-    "CoverAction": "Click to {action} cover image",
     "ImagePosition": "Adjust image position • {pos} %",
     "Name": "Playlist name",
     "SquareCover": "Show square cover image"
@@ -1089,5 +1071,19 @@
       "Description": "Your listening stats for the past week",
       "Title": "Stats"
     }
+  },
+  "ImagePicker": {
+    "Change": "Change",
+    "NewImage": "New image",
+    "CurrentImage": "Current image",
+    "Unsaved": "Unsaved",
+    "Upload": "Upload",
+    "Crop": "Crop",
+    "DropTitle": "Drop to use as the image",
+    "DropSubtitle": "You'll crop it to a square next",
+    "Help": "Drop or paste an image anywhere in this dialog."
+  },
+  "EditableImage": {
+    "PasteTarget": "Paste an image to replace this one"
   }
 }

@@ -197,13 +197,9 @@
     "Kicker": "컬렉션",
     "Edit": "편집",
     "AlbumCount": "앨범 {n}개",
-    "ArtistCount": "아티스트 {n}명",
-    "PasteTarget": "이미지를 붙여넣어 컬렉션 이미지를 바꿉니다"
+    "ArtistCount": "아티스트 {n}명"
   },
   "CrudPage": {
-    "Image": "이미지",
-    "ImageHelp": "이 대화 상자에 이미지를 붙여넣거나 업로드하세요.",
-    "Upload": "업로드",
     "UseGrid": "항목 그리드 사용",
     "CollectionName": "컬렉션 이름",
     "CollectionTitle": " 컬렉션",
@@ -799,7 +795,6 @@
     "PlayNextSong": "다음 곡 재생"
   },
   "UpdatePlaylist": {
-    "CoverAction": "클릭해서 커버 이미지 {action}",
     "ImagePosition": "이미지 위치 조정 • {pos} %",
     "Name": "재생 목록 이름",
     "SquareCover": "정사각형 커버 이미지 표시"
@@ -1015,25 +1010,14 @@
     "ApplyCrop": "자르기 적용",
     "Back": "뒤로",
     "Cancel": "취소",
-    "Change": "변경",
-    "Crop": "자르기",
-    "CurrentImage": "현재 이미지",
     "CropSubtitle": "정사각형, 1:1",
     "CropTitle": "이미지 자르기",
     "DisplayName": "표시 이름",
     "DisplayNameHelp": "아티스트 페이지에만 표시돼요. 기본값을 쓰려면 비워 두세요.",
     "DragToReposition": "드래그해서 위치 조정",
-    "DropSubtitle": "다음 단계에서 정사각형으로 자르게 돼요",
-    "DropTitle": "놓아서 아티스트 이미지로 사용",
     "EditArtist": "아티스트 편집",
-    "Image": "이미지",
-    "ImageHelp": "이 창 아무 곳에나 이미지를 놓거나 붙여 넣으세요.",
-    "NewImage": "새 이미지",
-    "PasteTarget": "이미지를 붙여 넣어 아티스트 이미지를 바꾸세요",
     "Save": "저장",
     "Title": "아티스트 편집",
-    "Unsaved": "저장 안 됨",
-    "Upload": "업로드",
     "Zoom": "확대/축소"
   },
   "RemoteControl": {
@@ -1052,5 +1036,19 @@
     "PlayingOn": "재생 기기",
     "Reconnect": "다시 연결",
     "ThisBrowser": "이 브라우저"
+  },
+  "ImagePicker": {
+    "Change": "변경",
+    "NewImage": "새 이미지",
+    "CurrentImage": "현재 이미지",
+    "Unsaved": "저장 안 됨",
+    "Upload": "업로드",
+    "Crop": "자르기",
+    "DropTitle": "놓아서 아티스트 이미지로 사용",
+    "DropSubtitle": "다음 단계에서 정사각형으로 자르게 돼요",
+    "Help": "이 창 아무 곳에나 이미지를 놓거나 붙여 넣으세요."
+  },
+  "EditableImage": {
+    "PasteTarget": "이미지를 붙여 넣어 아티스트 이미지를 바꾸세요"
   }
 }

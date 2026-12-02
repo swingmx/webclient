@@ -197,13 +197,9 @@
     "Kicker": "合集",
     "Edit": "编辑",
     "AlbumCount": "{n} 张专辑",
-    "ArtistCount": "{n} 位艺术家",
-    "PasteTarget": "粘贴图片以替换合集图片"
+    "ArtistCount": "{n} 位艺术家"
   },
   "CrudPage": {
-    "Image": "图片",
-    "ImageHelp": "在此对话框中粘贴图片，或上传一张。",
-    "Upload": "上传",
     "UseGrid": "使用项目拼图",
     "CollectionName": "合集名称",
     "CollectionTitle": " 合集",
@@ -799,7 +795,6 @@
     "PlayNextSong": "播放下一首"
   },
   "UpdatePlaylist": {
-    "CoverAction": "点击以{action}封面图片",
     "ImagePosition": "调整图片位置 • {pos} %",
     "Name": "播放列表名称",
     "SquareCover": "显示方形封面图片"
@@ -1015,25 +1010,14 @@
     "ApplyCrop": "应用裁剪",
     "Back": "返回",
     "Cancel": "取消",
-    "Change": "更换",
-    "Crop": "裁剪",
-    "CurrentImage": "当前图片",
     "CropSubtitle": "正方形，1:1",
     "CropTitle": "裁剪图片",
     "DisplayName": "显示名称",
     "DisplayNameHelp": "仅在艺术家页面显示。留空则使用默认名称。",
     "DragToReposition": "拖动以调整位置",
-    "DropSubtitle": "接下来会将其裁剪为正方形",
-    "DropTitle": "松开以用作艺术家图片",
     "EditArtist": "编辑艺术家",
-    "Image": "图片",
-    "ImageHelp": "在此对话框中任意位置拖放或粘贴图片。",
-    "NewImage": "新图片",
-    "PasteTarget": "粘贴图片以替换艺术家图片",
     "Save": "保存",
     "Title": "编辑艺术家",
-    "Unsaved": "未保存",
-    "Upload": "上传",
     "Zoom": "缩放"
   },
   "RemoteControl": {
@@ -1052,5 +1036,19 @@
     "PlayingOn": "正在播放于",
     "Reconnect": "重新连接",
     "ThisBrowser": "此浏览器"
+  },
+  "ImagePicker": {
+    "Change": "更换",
+    "NewImage": "新图片",
+    "CurrentImage": "当前图片",
+    "Unsaved": "未保存",
+    "Upload": "上传",
+    "Crop": "裁剪",
+    "DropTitle": "松开以用作艺术家图片",
+    "DropSubtitle": "接下来会将其裁剪为正方形",
+    "Help": "在此对话框中任意位置拖放或粘贴图片。"
+  },
+  "EditableImage": {
+    "PasteTarget": "粘贴图片以替换艺术家图片"
   }
 }

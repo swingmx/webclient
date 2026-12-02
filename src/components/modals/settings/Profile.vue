@@ -3,43 +3,23 @@
         <ImageCrop v-if="cropFile" :file="cropFile" @done="onCropped" @cancel="cropFile = null" />
         <template v-else>
         <div class="profileavatar">
-            <div
+            <EditableImage
                 class="avatarwrapper"
-                :class="{ editable: canEditImage, droptarget: dropping }"
-                @click="pasteTarget?.focus()"
-                @dragover="onDragOver"
-                @dragleave="dropping = false"
-                @drop="onDrop"
+                :editable="canEditImage"
+                @image="file => (cropFile = file)"
+                @enter="fileInput?.click()"
             >
                 <Avatar :name="username || auth.user.username" :image="adding_user ? null : auth.user.image" />
-                <div v-if="canEditImage" class="avataractions">
-                    <button
-                        type="button"
-                        class="avataraction"
-                        :title="$t('Profile.ChangeImage')"
-                        @click="fileInput?.click()"
-                    >
+                <template #actions>
+                    <button type="button" :title="$t('Profile.ChangeImage')" @click="fileInput?.click()">
                         <PencilSvg />
                     </button>
-                    <button
-                        v-if="auth.user.image"
-                        type="button"
-                        class="avataraction"
-                        :title="$t('Profile.RemoveImage')"
-                        @click="auth.removeImage()"
-                    >
+                    <button v-if="auth.user.image" type="button" :title="$t('Profile.RemoveImage')" @click="auth.removeImage()">
                         <DeleteSvg />
                     </button>
-                </div>
+                </template>
                 <input ref="fileInput" type="file" accept="image/*" hidden @change="handleImage" />
-                <PasteTarget
-                    v-if="canEditImage"
-                    ref="pasteTarget"
-                    :label="$t('Profile.ChangeImage')"
-                    @image="file => (cropFile = file)"
-                    @enter="fileInput?.click()"
-                />
-            </div>
+            </EditableImage>
             <div class="name">
                 {{ adding_user ? username : $t('Profile.HiUser', {user: auth.user.username}) }}
             </div>
@@ -79,7 +59,7 @@ import DeleteSvg from '@/assets/icons/delete.svg'
 import PencilSvg from '@/assets/icons/pencil.svg'
 import Avatar from '@/components/shared/Avatar.vue'
 import ImageCrop from '@/components/shared/ImageCrop.vue'
-import PasteTarget from '@/components/shared/PasteTarget.vue'
+import EditableImage from '@/components/shared/EditableImage.vue'
 import { firstImage } from '@/utils/imageFiles'
 import Input from '@/components/shared/Input.vue'
 import { User } from '@/interfaces'
@@ -98,10 +78,8 @@ const emit = defineEmits<{
 const auth = useAuth()
 
 const fileInput = ref<HTMLInputElement>()
-const pasteTarget = ref<InstanceType<typeof PasteTarget>>()
 // an image waiting to be cropped before it becomes the avatar
 const cropFile = ref<File | null>(null)
-const dropping = ref(false)
 const canEditImage = computed(() => !props.adding_user && auth.user.roles && !auth.user.roles.includes('guest'))
 
 const username = ref('')
@@ -174,20 +152,6 @@ async function onCropped(file: File) {
     await auth.updateImage(file)
 }
 
-function onDragOver(e: DragEvent) {
-    if (!canEditImage.value || !e.dataTransfer?.types.includes('Files')) return
-    e.preventDefault()
-    dropping.value = true
-}
-
-function onDrop(e: DragEvent) {
-    dropping.value = false
-    const file = firstImage(e.dataTransfer?.files)
-    if (!canEditImage.value || !file) return
-    e.preventDefault()
-    cropFile.value = file
-}
-
 
 async function updateProfile() {
     const success = await auth.updateProfile(payload.value)
@@ -215,51 +179,27 @@ onMounted(async () => {
         align-items: center;
 
         .avatarwrapper {
-            position: relative;
             border-radius: 50%;
-            outline: none;
 
             > :first-child {
                 display: block;
                 border-radius: 50%;
-                outline: 2px solid transparent;
-                outline-offset: 4px;
             }
 
-            // focused, the avatar takes a pasted image
-            &.editable:focus-within > :first-child {
-                outline-color: $gray5;
-            }
+            // two buttons do not fit on the avatar at full size
+            .image-actions {
+                top: -0.25rem;
+                right: -0.75rem;
 
-            &.droptarget > :first-child {
-                outline: 2px dashed $gray1;
-            }
-        }
+                button {
+                    width: 1.75rem;
+                    height: 1.75rem;
 
-        .avataractions {
-            position: absolute;
-            top: -0.25rem;
-            right: -0.75rem;
-            display: flex;
-            gap: 0.25rem;
-        }
-
-        .avataraction {
-            display: grid;
-            place-items: center;
-            width: 1.75rem;
-            height: 1.75rem;
-            padding: 0;
-            border-radius: 50%;
-            background-color: $gray3;
-
-            svg {
-                width: 0.85rem;
-                height: 0.85rem;
-            }
-
-            &:hover {
-                background-color: $gray2;
+                    svg {
+                        width: 0.85rem;
+                        height: 0.85rem;
+                    }
+                }
             }
         }
 

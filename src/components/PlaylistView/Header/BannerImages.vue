@@ -25,11 +25,9 @@ const playlist = usePStore()
 .playlist-banner-images {
     display: grid;
     grid: repeat(2, 1fr) / repeat(2, 1fr);
-    transition: all 0.2s ease-in-out;
 
     img {
         height: 7rem;
-        transition: all 0.2s ease-in-out;
     }
 
     @include largePhones {

@@ -17,16 +17,12 @@
             }"
         >
             <Info :artist="artist" :use-circular-image="useCircularImage" />
-            <div
+            <EditableImage
                 class="artist-img no-select"
-                :class="{ editable: canEdit, droptarget: dropping }"
-                :style="{
-                    height: containerHeight,
-                }"
-                @click="pasteTarget?.focus()"
-                @dragover="onDragOver"
-                @dragleave="dropping = false"
-                @drop="onDrop"
+                :editable="canEdit"
+                :style="{ height: containerHeight }"
+                @image="file => modal.showEditArtistModal(file)"
+                @enter="modal.showEditArtistModal()"
             >
                 <img
                     id="artist-avatar"
@@ -34,26 +30,12 @@
                     :style="blurhashStyle(artist.blurhash)"
                     @load="store.setBgColor"
                 />
-                <!-- an editable target, since browsers only fire paste where text can be typed -->
-                <textarea
-                    v-if="canEdit"
-                    ref="pasteTarget"
-                    class="paste-target"
-                    inputmode="none"
-                    :aria-label="$t('EditArtist.PasteTarget')"
-                    @paste="onPaste"
-                    @input="clearPasteTarget"
-                    @keydown.enter.prevent="modal.showEditArtistModal()"
-                ></textarea>
-                <button
-                    v-if="canEdit"
-                    class="edit-artist-btn"
-                    :title="$t('EditArtist.EditArtist')"
-                    @click.stop="modal.showEditArtistModal()"
-                >
-                    <PencilSvg />
-                </button>
-            </div>
+                <template #actions>
+                    <button :title="$t('EditArtist.EditArtist')" @click="modal.showEditArtistModal()">
+                        <PencilSvg />
+                    </button>
+                </template>
+            </EditableImage>
             <div
                 v-if="!useCircularImage"
                 class="gradient"
@@ -82,11 +64,11 @@ import PencilSvg from '@/assets/icons/pencil.svg'
 import useAuthStore from '@/stores/auth'
 import useModalStore from '@/stores/modal'
 import blurhashStyle from '@/utils/blurhashStyle'
-import { firstImage } from '@/utils/imageFiles'
 import updatePageTitle from '@/utils/updatePageTitle'
 
 import { isSmall } from '@/stores/content-width'
 import useArtistStore from '@/stores/pages/artist'
+import EditableImage from '@/components/shared/EditableImage.vue'
 import Info from './HeaderComponents/Info.vue'
 
 const image_width_px = 450
@@ -106,33 +88,6 @@ function updateTitle() {
 const auth = useAuthStore()
 const modal = useModalStore()
 const canEdit = computed(() => !props.on_sidebar && auth.is_admin)
-const dropping = ref(false)
-const pasteTarget = ref<HTMLTextAreaElement>()
-
-function clearPasteTarget() {
-    if (pasteTarget.value) pasteTarget.value.value = ''
-}
-
-function onPaste(e: ClipboardEvent) {
-    const file = firstImage(e.clipboardData?.files)
-    if (!canEdit.value || !file) return
-    e.preventDefault()
-    modal.showEditArtistModal(file)
-}
-
-function onDragOver(e: DragEvent) {
-    if (!canEdit.value || !e.dataTransfer?.types.includes('Files')) return
-    e.preventDefault()
-    dropping.value = true
-}
-
-function onDrop(e: DragEvent) {
-    dropping.value = false
-    const file = firstImage(e.dataTransfer?.files)
-    if (!canEdit.value || !file) return
-    e.preventDefault()
-    modal.showEditArtistModal(file)
-}
 
 onMounted(() => updateTitle())
 watch(() => artist.value.display_name, () => updateTitle())
@@ -180,55 +135,9 @@ const containerHeight = computed(() => {
         display: flex;
         align-items: flex-end;
         order: 1;
-        position: relative;
-        outline: none;
-
-        .edit-artist-btn {
-            position: absolute;
+        .image-actions {
             top: 1.5rem;
             right: 1.5rem;
-            z-index: 2;
-            display: grid;
-            place-items: center;
-            width: 2.25rem;
-            height: 2.25rem;
-            padding: 0;
-            border-radius: 50%;
-            background-color: rgba(0, 0, 0, 0.55);
-            opacity: 0;
-            transition: opacity 0.2s ease;
-
-            svg {
-                width: 1.1rem;
-                height: 1.1rem;
-            }
-        }
-
-        .paste-target {
-            position: absolute;
-            width: 1px;
-            height: 1px;
-            padding: 0;
-            border: 0;
-            opacity: 0;
-            resize: none;
-            overflow: hidden;
-            pointer-events: none;
-        }
-
-        &.editable:hover .edit-artist-btn,
-        &.editable:focus-within .edit-artist-btn {
-            opacity: 1;
-        }
-
-        &.editable:focus-within img {
-            outline: 2px solid $gray5;
-            outline-offset: -6px;
-        }
-
-        &.droptarget img {
-            outline: 2px dashed $gray1;
-            outline-offset: -6px;
         }
 
         img {
@@ -237,6 +146,15 @@ const containerHeight = computed(() => {
             aspect-ratio: 1;
             object-fit: cover;
             object-position: 0% 20%;
+        }
+    }
+
+    // room for the focus ring around the square image, which the header would clip
+    &:not(.useCircularImage):not(.isSmallPhone) .artist-img {
+        padding: 6px;
+
+        img {
+            border-radius: calc(1.25rem - 6px);
         }
     }
 
@@ -253,12 +171,6 @@ const containerHeight = computed(() => {
                 height: calc(100% - 0rem);
                 width: unset;
                 aspect-ratio: 1;
-            }
-
-            // the round image has room around it for the outline
-            &.editable:focus-within img,
-            &.droptarget img {
-                outline-offset: 4px;
             }
         }
     }

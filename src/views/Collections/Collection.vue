@@ -2,15 +2,15 @@
     <CardGridPage :items="collection.collection?.items || []">
         <template #header>
             <header v-if="info" class="collection-header">
-                <div class="mosaic" :title="$t('CollectionView.PasteTarget')" @click="pasteTarget?.focus()">
+                <EditableImage class="mosaic" editable @image="updatePage" @enter="updatePage()">
                     <img
                         v-if="collection.localImage || info.extra.image"
+                        :key="collection.localImage || info.extra.image"
                         :src="collection.localImage || paths.images.collection + info.extra.image"
                         :style="blurhashStyle(info.extra.blurhash)"
                     />
                     <div v-else class="empty"></div>
-                    <PasteTarget ref="pasteTarget" :label="$t('CollectionView.PasteTarget')" @image="updatePage" @enter="updatePage()" />
-                </div>
+                </EditableImage>
                 <div class="about">
                     <section class="text">
                         <div class="kicker">{{ $t('CollectionView.Kicker') }}</div>
@@ -48,12 +48,12 @@
 
 <script setup lang="ts">
 import blurhashStyle from '@/utils/blurhashStyle'
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 
 import DeleteSvg from '@/assets/icons/delete.svg'
 import PencilSvg from '@/assets/icons/pencil.svg'
-import PasteTarget from '@/components/shared/PasteTarget.vue'
+import EditableImage from '@/components/shared/EditableImage.vue'
 import PlayBtnRect from '@/components/shared/PlayBtnRect.vue'
 import ShuffleBtn from '@/components/shared/ShuffleBtn.vue'
 import CardGridPage from '@/views/SearchView/CardGridPage.vue'
@@ -69,7 +69,6 @@ const modal = useModal()
 const collection = useCollection()
 
 const info = computed(() => (collection.collection?.id ? collection.collection : null))
-const pasteTarget = ref<InstanceType<typeof PasteTarget>>()
 
 const counts = computed(() => {
     const items = info.value?.items || []
@@ -112,14 +111,10 @@ function deletePage() {
     padding: 1rem $medium 2rem $medium;
 
     .mosaic {
-        position: relative;
         flex-shrink: 0;
         width: 13.75rem;
         aspect-ratio: 1;
         border-radius: 1rem;
-        outline: 2px solid transparent;
-        outline-offset: 4px;
-        cursor: pointer;
 
         img,
         .empty {
@@ -132,10 +127,6 @@ function deletePage() {
 
         .empty {
             background: repeating-linear-gradient(135deg, $gray4 0 6px, $gray5 6px 12px);
-        }
-
-        &:focus-within {
-            outline-color: color-mix(in srgb, $white 45%, transparent);
         }
     }
 

@@ -17,10 +17,12 @@ import CropStage from './CropStage.vue'
 
 const props = defineProps<{
     file: File
+    // the zoom and offset to open at, to adjust an earlier crop of the same file
+    start?: Pick<Crop, 'zoom' | 'x' | 'y'>
 }>()
 
 const emit = defineEmits<{
-    (e: 'done', file: File): void
+    (e: 'done', file: File, crop: Pick<Crop, 'zoom' | 'x' | 'y'>): void
     (e: 'cancel'): void
 }>()
 
@@ -29,7 +31,8 @@ const draft = ref<Crop | null>(null)
 async function apply() {
     if (!draft.value) return
     const blob = await renderCrop(draft.value)
-    emit('done', new File([blob], 'image', { type: blob.type }))
+    const { zoom, x, y } = draft.value
+    emit('done', new File([blob], 'image', { type: blob.type }), { zoom, x, y })
 }
 
 /**
@@ -50,7 +53,7 @@ function onKeydown(e: KeyboardEvent) {
 onMounted(async () => {
     window.addEventListener('keydown', onKeydown, true)
     try {
-        draft.value = await loadCrop(props.file)
+        draft.value = { ...(await loadCrop(props.file)), ...props.start }
     } catch {
         emit('cancel')
     }

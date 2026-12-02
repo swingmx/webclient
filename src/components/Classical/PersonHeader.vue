@@ -1,23 +1,14 @@
 <template>
     <div class="person-header">
-        <div
+        <EditableImage
             class="portrait circular shadow-lg"
-            :class="{ editable: canEdit, droptarget: dropping }"
-            @click="pasteTarget?.focus()"
-            @dragover="onDragOver"
-            @dragleave="dropping = false"
-            @drop="onDrop"
+            :editable="canEdit"
+            @image="file => modal.showEditArtistModal(file)"
+            @enter="modal.showEditArtistModal()"
         >
-            <img v-if="store.imageOverride" :src="store.imageOverride" alt="" />
+            <img v-if="store.imageOverride" class="circular" :src="store.imageOverride" alt="" />
             <PersonImage v-else class="circular" size="large" :image="image" :name="page.name" :tint="page.tint" :blurhash="page.blurhash" />
-            <PasteTarget
-                v-if="canEdit"
-                ref="pasteTarget"
-                :label="$t('EditArtist.PasteTarget')"
-                @image="file => modal.showEditArtistModal(file)"
-                @enter="modal.showEditArtistModal()"
-            />
-        </div>
+        </EditableImage>
         <div class="info">
             <div class="kicker">
                 <span class="kind">{{ page.type === 'composer' ? $t('Views.ComposerView.Composer') : $t('Views.ComposerView.Performer') }}</span>
@@ -62,11 +53,10 @@ import { ClassicalPersonPage } from '@/interfaces'
 import useAuthStore from '@/stores/auth'
 import useModalStore from '@/stores/modal'
 import useArtistStore from '@/stores/pages/artist'
-import { firstImage } from '@/utils/imageFiles'
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 
 import HeartSvg from '@/components/shared/HeartSvg.vue'
-import PasteTarget from '@/components/shared/PasteTarget.vue'
+import EditableImage from '@/components/shared/EditableImage.vue'
 import PersonImage from '@/components/shared/PersonImage.vue'
 
 import PlaySvg from '@/assets/icons/play.svg'
@@ -84,24 +74,8 @@ const store = useArtistStore()
 const modal = useModalStore()
 const auth = useAuthStore()
 const canEdit = computed(() => auth.is_admin)
-const pasteTarget = ref<InstanceType<typeof PasteTarget>>()
-const dropping = ref(false)
 // a saved edit updates `info`, which holds this person's image from then on
 const image = computed(() => (store.info.artisthash === props.page.artisthash ? store.info.image : props.page.image))
-
-function onDragOver(e: DragEvent) {
-    if (!canEdit.value || !e.dataTransfer?.types.includes('Files')) return
-    e.preventDefault()
-    dropping.value = true
-}
-
-function onDrop(e: DragEvent) {
-    dropping.value = false
-    const file = firstImage(e.dataTransfer?.files)
-    if (!canEdit.value || !file) return
-    e.preventDefault()
-    modal.showEditArtistModal(file)
-}
 
 function toggleFavorite() {
     const store = useArtistStore()
@@ -134,19 +108,6 @@ function capitalize(text: string) {
         width: 14rem;
         height: 14rem;
         background-color: $gray4;
-        overflow: hidden;
-        position: relative;
-        outline: 2px solid transparent;
-        outline-offset: 4px;
-
-        // focused, the portrait takes a pasted image
-        &.editable:focus-within {
-            outline-color: $gray5;
-        }
-
-        &.droptarget {
-            outline: 2px dashed $gray1;
-        }
 
         img {
             width: 100%;

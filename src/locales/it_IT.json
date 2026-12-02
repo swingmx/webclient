@@ -197,13 +197,9 @@
     "Kicker": "Raccolta",
     "Edit": "Modifica",
     "AlbumCount": "{n} album | {n} album",
-    "ArtistCount": "{n} artista | {n} artisti",
-    "PasteTarget": "Incolla un'immagine per sostituire quella della raccolta"
+    "ArtistCount": "{n} artista | {n} artisti"
   },
   "CrudPage": {
-    "Image": "Immagine",
-    "ImageHelp": "Incolla un'immagine in questa finestra o caricane una.",
-    "Upload": "Carica",
     "UseGrid": "Usa la griglia degli elementi",
     "CollectionName": "Nome collezione",
     "CollectionTitle": " Collezione",
@@ -799,7 +795,6 @@
     "PlayNextSong": "riproduci prossima traccia"
   },
   "UpdatePlaylist": {
-    "CoverAction": "Clicca per {action} l'immagine di copertina",
     "ImagePosition": "Modifica posizione immagine • {pos} %",
     "Name": "Nome playlist",
     "SquareCover": "Rendi la copertina squadrata"
@@ -1016,25 +1011,14 @@
     "ApplyCrop": "Applica ritaglio",
     "Back": "Indietro",
     "Cancel": "Annulla",
-    "Change": "Cambia",
-    "Crop": "Ritaglia",
-    "CurrentImage": "Immagine attuale",
     "CropSubtitle": "Quadrato, 1:1",
     "CropTitle": "Ritaglia immagine",
     "DisplayName": "Nome visualizzato",
     "DisplayNameHelp": "Mostrato solo nella pagina dell'artista. Lascia vuoto per usare quello predefinito.",
     "DragToReposition": "Trascina per riposizionare",
-    "DropSubtitle": "Poi la ritaglierai in un quadrato",
-    "DropTitle": "Rilascia per usarla come immagine dell'artista",
     "EditArtist": "Modifica artista",
-    "Image": "Immagine",
-    "ImageHelp": "Trascina o incolla un'immagine in qualsiasi punto di questa finestra.",
-    "NewImage": "Nuova immagine",
-    "PasteTarget": "Incolla un'immagine per sostituire quella dell'artista",
     "Save": "Salva",
     "Title": "Modifica artista",
-    "Unsaved": "Non salvato",
-    "Upload": "Carica",
     "Zoom": "Zoom"
   },
   "RemoteControl": {
@@ -1053,5 +1037,19 @@
     "PlayingOn": "In riproduzione su",
     "Reconnect": "Riconnetti",
     "ThisBrowser": "Questo browser"
+  },
+  "ImagePicker": {
+    "Change": "Cambia",
+    "NewImage": "Nuova immagine",
+    "CurrentImage": "Immagine attuale",
+    "Unsaved": "Non salvato",
+    "Upload": "Carica",
+    "Crop": "Ritaglia",
+    "DropTitle": "Rilascia per usarla come immagine dell'artista",
+    "DropSubtitle": "Poi la ritaglierai in un quadrato",
+    "Help": "Trascina o incolla un'immagine in qualsiasi punto di questa finestra."
+  },
+  "EditableImage": {
+    "PasteTarget": "Incolla un'immagine per sostituire quella dell'artista"
   }
 }
