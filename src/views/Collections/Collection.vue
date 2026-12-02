@@ -114,7 +114,7 @@ function deletePage() {
         flex-shrink: 0;
         width: 13.75rem;
         aspect-ratio: 1;
-        border-radius: 1rem;
+        border-radius: $small;
 
         img,
         .empty {

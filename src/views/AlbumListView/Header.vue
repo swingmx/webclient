@@ -1,8 +1,7 @@
 <template>
   <div class="albumlistviewhead">
     <GenericHeader>
-      <template #name>{{ $t('Common.Album', props.total)
-      }}</template>
+      <template #name>{{ $t(is_albumlist ? 'Common.Album' : 'Common.Artist', props.total) }}</template>
       <template #description>
         {{ $t('Views.Header.TotalAlbumAndArtists',
           {

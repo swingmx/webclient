@@ -9,7 +9,7 @@
     class="trackcard rounded"
   >
     <div class="image">
-      <img class="rounded-sm" :src="paths.images.thumb.large + track.image" />
+      <img class="rounded-sm" :src="paths.images.thumb.large + track.image" :style="blurhashStyle(track.blurhash)" />
       <PlayBtn :source="playSource" :track="track" />
     </div>
     <div class="tinfo">
@@ -29,6 +29,7 @@ import { playSources } from "@/enums";
 import { Track } from "@/interfaces";
 
 import { Routes } from "@/router";
+import blurhashStyle from "@/utils/blurhashStyle";
 import ArtistName from "../shared/ArtistName.vue";
 import PlayBtn from "../shared/PlayBtn.vue";
 

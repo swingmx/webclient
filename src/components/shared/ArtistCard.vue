@@ -111,7 +111,9 @@ const showContextMenu = (e: MouseEvent) => {
     }
 
     .artist-image {
+        display: block;
         width: 100%;
+        aspect-ratio: 1;
         transition: all 0.5s ease-in-out;
         object-fit: cover;
         margin-bottom: $smaller;
