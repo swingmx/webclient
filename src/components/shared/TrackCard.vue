@@ -81,9 +81,20 @@ defineEmits<{
   }
 
   img {
+    display: block;
     width: 100%;
     aspect-ratio: 1;
     object-fit: cover;
+  }
+
+  .tinfo {
+    display: flow-root;
+  }
+
+  .artistname {
+    display: block;
+    font-size: 0.8rem;
+    margin-top: $smaller;
   }
 
   .artist {

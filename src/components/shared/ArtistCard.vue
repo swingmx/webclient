@@ -63,7 +63,7 @@ const showContextMenu = (e: MouseEvent) => {
 
     border-radius: $medium;
     justify-content: center;
-    padding: 1.2rem 1rem !important;
+    padding: 1.25rem 1rem 1.2rem !important;
     font-size: 0.95rem;
     font-weight: 700;
     height: max-content;
@@ -75,11 +75,12 @@ const showContextMenu = (e: MouseEvent) => {
 
     .image {
         position: relative;
+        margin-bottom: $small;
 
         .overlay {
             position: absolute;
             width: 100%;
-            height: calc(100% - $small + 1px);
+            height: 100%;
             top: 0;
             opacity: 0;
             transition: opacity 0.25s ease;
@@ -116,7 +117,10 @@ const showContextMenu = (e: MouseEvent) => {
         aspect-ratio: 1;
         transition: all 0.5s ease-in-out;
         object-fit: cover;
-        margin-bottom: $smaller;
+    }
+
+    .rhelp {
+        margin-top: $medium;
     }
 
     .artist-name {

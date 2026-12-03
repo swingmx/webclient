@@ -80,6 +80,7 @@ defineProps<{
   }
 
   img {
+    display: block;
     width: 100%;
     aspect-ratio: 1;
     object-fit: cover;
@@ -94,6 +95,7 @@ defineProps<{
 
     .p-name {
       font-weight: 600;
+      font-size: 0.95rem;
     }
 
     .p-count {

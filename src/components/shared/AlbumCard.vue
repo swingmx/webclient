@@ -175,7 +175,7 @@ function showMenu(e: MouseEvent) {
     }
 
     .title {
-        margin-bottom: $smallest;
+        margin-bottom: $smaller;
         font-size: 0.95rem;
         width: fit-content;
         position: relative;

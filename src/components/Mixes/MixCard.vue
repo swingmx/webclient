@@ -45,7 +45,7 @@ defineProps<{
     }
 
     .info {
-        margin-top: $small;
+        padding-top: $small;
 
         .title {
             font-size: 1rem;
