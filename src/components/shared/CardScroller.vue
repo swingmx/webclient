@@ -50,6 +50,7 @@ import FolderCard from './FolderCard.vue'
 import TrackCard from './TrackCard.vue'
 import MixCard from '@/components/Mixes/MixCard.vue'
 import WorkCard from '@/components/Classical/WorkCard.vue'
+import CollectionCard from '@/components/Collections/CollectionCard.vue'
 
 const props = defineProps<{
     title: string
@@ -103,6 +104,8 @@ function getComponent(type: string) {
             return FavoritesCard
         case 'mix':
             return MixCard
+        case 'collection':
+            return CollectionCard
         case 'work':
         case 'recording':
             return WorkCard
@@ -151,6 +154,10 @@ function getProps(item: { type: string; item?: any; with_helptext?: boolean }) {
         case 'mix':
             return {
                 mix: item.item,
+            }
+        case 'collection':
+            return {
+                collection: item.item,
             }
         case 'work':
             return {

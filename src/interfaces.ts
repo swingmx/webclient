@@ -507,6 +507,17 @@ export interface Collection {
     }
 }
 
+export interface CollectionCard {
+    id: number
+    name: string
+    image?: string
+    blurhash?: string
+    album_count: number
+    artist_count: number
+    help_text?: string
+    time?: string
+}
+
 export interface Radio {
     name: string
     image: string
