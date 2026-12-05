@@ -20,7 +20,6 @@
         <NavBar v-if="!settings.is_panel_layout" />
         <div id="acontent" v-element-size="updateContentElemSize">
             <div id="contentresizer" ref="appcontent"></div>
-            <PageBar v-if="settings.is_panel_layout" />
             <div class="page-host">
                 <BalancerProvider>
                     <!-- the key: Albums and Artists are the same component, it has to start again when the route changes -->
@@ -76,7 +75,6 @@ import Notification from '@/components/Notification.vue'
 import BottomBar from '@/components/BottomBar/BottomBar.vue'
 import LeftSidebar from '@/components/LeftSidebar/index.vue'
 import NavBar from '@/components/nav/NavBar.vue'
-import PageBar from '@/components/nav/PageBar.vue'
 
 import { getAllSettings } from '@/requests/settings'
 import { getRootDirs } from '@/requests/settings/rootdirs'

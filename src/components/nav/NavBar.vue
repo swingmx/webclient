@@ -1,11 +1,11 @@
 <template>
     <!-- The top bar of the phone (up to 600px): the menu, the search and the user. Above 600px there is no top bar: the search,
-         the user and Settings live in the SidePanel, and the back and forward buttons and the page title are in the PageBar. -->
+         the user and Settings live in the SidePanel. -->
     <div class="topnav">
         <div class="sidenav_toggle" @click="toggleSidenav">
             <MenuSvg />
         </div>
-        <NavSidenav @close="toggleSidenav" :class="{ active: sidenavActive }" />
+        <NavSidenav :class="{ active: sidenavActive }" @close="toggleSidenav" />
         <div class="dimmer noSelect" :class="{ active: sidenavActive }" @click="toggleSidenav"></div>
         <div class="right">
             <SearchInput />

@@ -2,7 +2,6 @@ import { createRouter, createWebHashHistory, RouterOptions } from 'vue-router'
 
 import state from '@/composables/state'
 import useAlbumPageStore from '@/stores/pages/album'
-import useFolderPageStore from '@/stores/pages/folder'
 import usePlaylistPageStore from '@/stores/pages/playlist'
 import usePlaylistListPageStore from '@/stores/pages/playlists'
 import useArtistPageStore from '@/stores/pages/artist'
@@ -13,7 +12,6 @@ const NotFound = () => import('@/views/NotFound.vue')
 const NowPlaying = () => import('@/views/NowPlaying')
 const SearchView = () => import('@/views/SearchView')
 const AlbumList = () => import('@/views/AlbumListView')
-const FolderView = () => import('@/views/FolderView.vue')
 const FavoritesView = () => import('@/views/Favorites.vue')
 const SettingsView = () => import('@/views/SettingsView.vue')
 const AlbumView = () => import('@/views/AlbumView/index.vue')
@@ -27,20 +25,6 @@ const StatsView = () => import('@/views/Stats/main.vue')
 const Collection = () => import('@/views/Collections/Collection.vue')
 const Onboarding = () => import('@/views/Onboarding.vue')
 const HistoryView = () => import('@/views/HistoryView.vue')
-
-const folder = {
-    path: '/folder/:path',
-    name: 'FolderView',
-    component: FolderView,
-    beforeEnter: async (to: any) => {
-        state.loading.value = true
-        await useFolderPageStore()
-            .fetchAll(to.params.path, true)
-            .then(() => {
-                state.loading.value = false
-            })
-    },
-}
 
 const playlists = {
     path: '/playlists',
@@ -217,7 +201,6 @@ const OnboardingView = {
 }
 
 const routes = [
-    folder,
     playlists,
     playlistView,
     albumView,
@@ -243,7 +226,6 @@ const routes = [
 ]
 
 const Routes = {
-    folder: folder.name,
     playlists: playlists.name,
     playlist: playlistView.name,
     album: albumView.name,

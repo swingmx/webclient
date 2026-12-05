@@ -1,7 +1,6 @@
 import { Routes } from '@/router'
 import { RouteLocationRaw } from 'vue-router'
 
-import useQueue from '@/stores/queue'
 import { FromOptions } from '@/enums'
 import { paths } from '@/config'
 import { From } from '@/stores/queue/tracklist'
@@ -42,12 +41,8 @@ export default (source: From): PlayingFrom => {
             return {
                 name: source.name,
                 icon: FolderSvg,
-                location: {
-                    name: Routes.folder,
-                    params: {
-                        path: useQueue().currenttrack.folder,
-                    },
-                },
+                // there is no folder page anymore: nothing to link to
+                location: {},
                 image: '',
             }
 
