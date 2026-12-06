@@ -19,12 +19,12 @@ class HasUnSyncedLyricsError extends Error {
     }
 }
 
+let nextLineTimer: ReturnType<typeof setTimeout>
+
 export default defineStore('lyrics', {
     state: () => ({
         lyrics: <LyricsLine[]>[],
         currentLine: -1,
-        // audio time when the current line was last set: word highlights are timed from it
-        wordClock: 0,
         ticking: false,
         currentTrack: '',
         exists: false,
@@ -61,6 +61,7 @@ export default defineStore('lyrics', {
                     this.lyrics = data.lyrics
                     this.copyright = data.copyright
                     this.exists = true
+                    this.scrollToContainerTop()
 
                     if (this.lyrics.length && !this.synced) {
                         throw new HasUnSyncedLyricsError()
@@ -68,7 +69,6 @@ export default defineStore('lyrics', {
                 })
                 .then(async () => {
                     await nextTick()
-                    this.scrollToContainerTop()
                     this.scrollToCurrentLine()
                 })
                 .catch(e => {
@@ -77,35 +77,31 @@ export default defineStore('lyrics', {
                         this.lyrics = <LyricsLine[]>[]
                         this.copyright = ''
                     }
-
-                    this.searchWithPluginIfNeeded()
                 })
+                .finally(() => this.searchWithPluginIfNeeded())
         },
         // Only search online while the user is actually looking at the lyrics tab.
-        searchWithPluginIfNeeded() {
+        async searchWithPluginIfNeeded() {
             if (!this.onLyricsPage) return
 
             const { auto_download, overide_unsynced } = useSettings().lyrics_plugin_settings
             const missing = !this.exists || !this.lyrics.length
             const unsynced = !missing && !this.synced
+            const hasWords = !missing && this.synced && this.lyrics.some(line => line.words)
+
+            // word-by-word lyrics are wanted whatever lyrics the track already has
+            if (useSettings().prefer_wbw_lyrics && !hasWords && (await useLyricsPlugin().searchLyrics(true))) return
 
             if ((missing && auto_download) || (unsynced && overide_unsynced)) {
-                return useLyricsPlugin().searchLyrics()
-            }
-
-            if (useSettings().prefer_wbw_lyrics && !missing && this.synced && !this.lyrics.some(line => line.words)) {
-                useLyricsPlugin().searchLyrics(true)
+                useLyricsPlugin().searchLyrics()
             }
         },
         scrollToContainerTop() {
-            const container = document.getElementById('np-lyrics-synced')
+            // a new track starts at the top, wherever the last one was left
+            const container = document.getElementById('scrollbale')
+            if (container) container.scrollTop = 0
 
-            if (container) {
-                container.scroll({
-                    top: 0,
-                    behavior: 'smooth',
-                })
-            }
+            this.setUserScrolled(false)
         },
         checkExists(filepath: string, trackhash: string) {
             if (!this.onLyricsPage) {
@@ -118,18 +114,18 @@ export default defineStore('lyrics', {
         },
         setNextLineTimer(duration: number) {
             this.ticking = true
-            setTimeout(() => {
+            nextLineTimer = setTimeout(() => {
                 if (useQueue().playing) {
                     this.currentLine++
-                    this.wordClock = currentAudioTimeMs.value
                     this.ticking = false
                     this.scrollToCurrentLine()
                 }
             }, duration - 300)
         },
         setCurrentLine(line: number, scroll = true, delay: number = 400) {
+            // a seek must not be followed by the line change that was due before it
+            clearTimeout(nextLineTimer)
             this.currentLine = line
-            this.wordClock = currentAudioTimeMs.value
             this.ticking = false
 
             if (!scroll) return

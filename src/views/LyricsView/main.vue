@@ -16,6 +16,7 @@
                     class="line"
                     :class="{
                         currentLine: index == lyrics.currentLine,
+                        wbw: wordByWord && line.words,
                         seenLine: index < lyrics.currentLine,
                         opacity_25: index <= lyrics.currentLine - 3,
                         opacity_5: index == lyrics.currentLine - 2,
@@ -25,16 +26,10 @@
                     }"
                     @click="queue.seek(line.time / 1000)"
                 >
-                    <template v-if="index == lyrics.currentLine && line.words && settings.prefer_wbw_lyrics">
-                        <span
-                            v-for="(word, i) in line.words"
-                            :key="`${lyrics.wordClock}-${i}`"
-                            class="word"
-                            :style="{
-                                animationDelay: `${word.time - lyrics.wordClock}ms`,
-                                animationPlayState: queue.playing ? 'running' : 'paused',
-                            }"
-                            >{{ word.text }}</span
+                    <template v-if="wordByWord && line.words">
+                        <template v-for="(word, i) in line.words" :key="i"
+                            ><span class="word" @click.stop="queue.seek(word.time / 1000)">{{ word.text.trimEnd() }}</span
+                            >{{ word.text.slice(word.text.trimEnd().length) }}</template
                         >
                     </template>
                     <template v-else>{{ line.text }}</template>
@@ -65,17 +60,19 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
+import { computed, onBeforeUnmount, onMounted } from 'vue'
 
 import useLyrics from '@/stores/lyrics'
 import useQueue from '@/stores/queue'
 import useSettings from '@/stores/settings'
 import useColor from '@/stores/colors'
+import { currentAudioTimeMs } from '@/stores/player'
 
 import LyricsHead from './Head.vue'
 import PluginFind from './Plugins/Find.vue'
 import { getBackgroundColor, getShift } from '@/utils/colortools/shift'
 import { cancelLineAnimation } from '@/utils/lyrics/flipScroll'
+import { smoothClock, wordFill } from '@/utils/lyrics/karaoke'
 
 const queue = useQueue()
 const colors = useColor()
@@ -104,11 +101,53 @@ function fetchLyrics() {
     lyrics.getLyrics()
 }
 
+// Word-by-word lyrics look and move exactly like line-synced ones. The only addition is the
+// fill of the current line's words, drawn from the audio time on every frame.
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+const wordByWord = computed(() => settings.prefer_wbw_lyrics && !reducedMotion)
+
+// words light up slightly before they are sung
+const WORD_LEAD_MS = 100
+
+let frameId = 0
+const clock = smoothClock()
+const drawnFill = new WeakMap<HTMLElement, string>()
+
+function drawFrame() {
+    frameId = requestAnimationFrame(drawFrame)
+
+    const now = clock(currentAudioTimeMs.value, performance.now(), queue.playing)
+
+    const line = lyrics.lyrics[lyrics.currentLine]
+    const words = line?.words
+    if (!wordByWord.value || !words) return
+
+    const t = (now + WORD_LEAD_MS) / 1000
+    const nextLine = lyrics.lyrics[lyrics.currentLine + 1]?.time ?? Infinity
+
+    document.querySelectorAll<HTMLElement>('#np-lyrics-synced .currentLine .word').forEach((el, i) => {
+        const word = words[i]
+        if (!word) return
+
+        // a word fills until the next one starts, so the sweep never pauses mid-line
+        const fillEnd = words[i + 1]?.time ?? line.end ?? Math.min(nextLine, word.time + 1000)
+        const fill = wordFill(t, word.time / 1000, fillEnd / 1000)
+
+        if (drawnFill.get(el) === fill) return
+        drawnFill.set(el, fill)
+        el.style.backgroundImage = fill
+    })
+}
+
 onMounted(() => {
+    drawFrame()
+
     if (!queue.currenttrack) return
     fetchLyrics()
     lyrics.scrollToCurrentLine()
 })
+
+onBeforeUnmount(() => cancelAnimationFrame(frameId))
 </script>
 
 <style lang="scss">
@@ -166,6 +205,8 @@ onMounted(() => {
         width: 100%;
         height: 6rem;
         background: linear-gradient(to top, #000, transparent);
+        // lines under the fade stay clickable
+        pointer-events: none;
     }
 
     #lyricsline--1 {
@@ -181,7 +222,9 @@ onMounted(() => {
             opacity 2s ease-in-out,
             color 750ms cubic-bezier(0.3, 0, 0.15, 1);
 
-        &:hover {
+        // a line with word timings highlights the word under the pointer instead: that is what a click seeks to
+        &:not(.wbw):hover,
+        &.wbw:not(.currentLine) .word:hover {
             color: white;
         }
 
@@ -204,15 +247,17 @@ onMounted(() => {
         color: white !important;
     }
 
-    .currentLine .word {
-        color: rgba(255, 255, 255, 0.4);
-        animation: word-sung 250ms linear forwards;
+    // a line that is no longer current keeps the last fill drawn on its words
+    .line:not(.currentLine) .word {
+        background-image: none !important;
     }
 
-    @keyframes word-sung {
-        to {
-            color: white;
-        }
+    .currentLine .word {
+        color: transparent;
+        // unlit words look like an upcoming line
+        background-image: linear-gradient(rgba(255, 255, 255, 0.314), rgba(255, 255, 255, 0.314));
+        background-clip: text;
+        -webkit-background-clip: text;
     }
 
     .seenLine {

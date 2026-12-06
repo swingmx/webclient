@@ -158,8 +158,9 @@ export default defineStore('Queue', {
             }
 
             if (lyrics.onLyricsPage) {
-                const line = lyrics.calculateCurrentLine()
-                lyrics.setCurrentLine(line, true, 0)
+                // the line being sung at pos; a seek inside the current line must not move the list
+                const line = lyrics.synced ? lyrics.lyrics.filter(l => l.time <= pos * 1000).length - 1 : -1
+                lyrics.setCurrentLine(line, line !== lyrics.currentLine, 0)
             }
 
             const player = usePlayer()

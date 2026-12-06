@@ -30,7 +30,7 @@ export default defineStore('lyricsplugin', {
             const track = queue.currenttrack
             const track_title = track.artists.map(artist => artist.name).join(', ')
 
-            findLyrics(track.title, track_title, track.filepath, track.album, track.trackhash, wbw)
+            return findLyrics(track.title, track_title, track.filepath, track.album, track.trackhash, wbw)
                 .then(data => {
                     if (data && data.trackhash !== queue.currenttrackhash) {
                         throw new TrackChangedError()
@@ -47,16 +47,16 @@ export default defineStore('lyricsplugin', {
                 .then(async () => {
                     this.loading = false
                     await nextTick()
-                    lyrics.scrollToContainerTop()
                     lyrics.scrollToCurrentLine()
+                    return true
                 })
                 .catch(error => {
-                    if (error instanceof TrackChangedError) {
+                    this.loading = false
+
+                    if (wbw || error instanceof TrackChangedError) {
                         return
                     }
 
-                    this.loading = false
-                    if (wbw) return
                     this.error = error.message
 
                     setTimeout(() => {

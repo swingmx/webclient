@@ -657,6 +657,8 @@ export interface LyricsLine {
     time: number
     text: string
     words?: { time: number; text: string }[]
+    // when the last word ends
+    end?: number
 }
 
 // Auth
