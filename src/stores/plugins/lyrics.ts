@@ -19,7 +19,8 @@ export default defineStore('lyricsplugin', {
         error: '',
     }),
     actions: {
-        searchLyrics() {
+        // wbw: quietly swap in word-by-word lyrics if any exist, keep the current ones otherwise
+        searchLyrics(wbw = false) {
             if (this.loading) return
             this.loading = true
 
@@ -29,7 +30,7 @@ export default defineStore('lyricsplugin', {
             const track = queue.currenttrack
             const track_title = track.artists.map(artist => artist.name).join(', ')
 
-            findLyrics(track.title, track_title, track.filepath, track.album, track.trackhash)
+            findLyrics(track.title, track_title, track.filepath, track.album, track.trackhash, wbw)
                 .then(data => {
                     if (data && data.trackhash !== queue.currenttrackhash) {
                         throw new TrackChangedError()
@@ -55,6 +56,7 @@ export default defineStore('lyricsplugin', {
                     }
 
                     this.loading = false
+                    if (wbw) return
                     this.error = error.message
 
                     setTimeout(() => {

@@ -90,7 +90,11 @@ export default defineStore('lyrics', {
             const unsynced = !missing && !this.synced
 
             if ((missing && auto_download) || (unsynced && overide_unsynced)) {
-                useLyricsPlugin().searchLyrics()
+                return useLyricsPlugin().searchLyrics()
+            }
+
+            if (useSettings().prefer_wbw_lyrics && !missing && this.synced && !this.lyrics.some(line => line.words)) {
+                useLyricsPlugin().searchLyrics(true)
             }
         },
         scrollToContainerTop() {

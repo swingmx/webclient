@@ -6,7 +6,8 @@ export async function findLyrics(
   artist: string,
   filepath: string,
   album: string,
-  trackhash: string
+  trackhash: string,
+  wbw = false
 ) {
   const { data } = await useAxios({
     url: paths.api.plugins + "/lyrics/search",
@@ -16,6 +17,7 @@ export async function findLyrics(
       artist,
       filepath,
       album,
+      wbw,
     },
   });
 
