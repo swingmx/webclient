@@ -181,10 +181,10 @@ export default defineStore('lyrics', {
             const line = this.calculateCurrentLine()
             this.setCurrentLine(line)
         },
-        setLyrics(lyrics: LyricsLine[], verified: boolean) {
+        setLyrics(lyrics: LyricsLine[], verified: boolean, synced = true) {
             this.lyrics = lyrics
             this.verified = verified
-            this.synced = true
+            this.synced = synced
             this.exists = true
             this.currentTrack = useQueue().currenttrackhash
 

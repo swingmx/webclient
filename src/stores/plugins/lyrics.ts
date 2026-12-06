@@ -37,6 +37,9 @@ export default defineStore('lyricsplugin', {
                     if (data && data.lyrics) {
                         return lyrics.setLyrics(data.lyrics, data.source === 'cloud')
                     }
+                    if (data && data.unsynced) {
+                        return lyrics.setLyrics(data.unsynced, false, false)
+                    }
 
                     throw new Error('No lyrics found!')
                 })

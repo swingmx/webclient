@@ -656,6 +656,7 @@ export interface ScrollerItem {
 export interface LyricsLine {
     time: number
     text: string
+    words?: { time: number; text: string }[]
 }
 
 // Auth

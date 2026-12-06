@@ -63,7 +63,7 @@ const showContextMenu = (e: MouseEvent) => {
 
     border-radius: $medium;
     justify-content: center;
-    padding: 1.25rem 1rem 1.2rem !important;
+    padding: $medium !important;
     font-size: 0.95rem;
     font-weight: 700;
     height: max-content;
