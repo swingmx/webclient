@@ -818,6 +818,10 @@
           "Description": "Automatically download lyrics even if unsynced lyrics are locally available",
           "Title": "Override unsynced lyrics"
         },
+        "PreferWordByWord": {
+          "Desc": "Highlight each word as it is sung when lyrics have word timings",
+          "Title": "Prefer word-by-word lyrics"
+        },
         "ToggleLyrics": {
           "Title": "Enable plugin"
         },

@@ -23,6 +23,8 @@ export default defineStore('lyrics', {
     state: () => ({
         lyrics: <LyricsLine[]>[],
         currentLine: -1,
+        // audio time when the current line was last set: word highlights are timed from it
+        wordClock: 0,
         ticking: false,
         currentTrack: '',
         exists: false,
@@ -115,6 +117,7 @@ export default defineStore('lyrics', {
             setTimeout(() => {
                 if (useQueue().playing) {
                     this.currentLine++
+                    this.wordClock = currentAudioTimeMs.value
                     this.ticking = false
                     this.scrollToCurrentLine()
                 }
@@ -122,6 +125,7 @@ export default defineStore('lyrics', {
         },
         setCurrentLine(line: number, scroll = true, delay: number = 400) {
             this.currentLine = line
+            this.wordClock = currentAudioTimeMs.value
             this.ticking = false
 
             if (!scroll) return

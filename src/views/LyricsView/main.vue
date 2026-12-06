@@ -25,7 +25,19 @@
                     }"
                     @click="queue.seek(line.time / 1000)"
                 >
-                   {{ line.text }}
+                    <template v-if="index == lyrics.currentLine && line.words && settings.prefer_wbw_lyrics">
+                        <span
+                            v-for="(word, i) in line.words"
+                            :key="`${lyrics.wordClock}-${i}`"
+                            class="word"
+                            :style="{
+                                animationDelay: `${word.time - lyrics.wordClock}ms`,
+                                animationPlayState: queue.playing ? 'running' : 'paused',
+                            }"
+                            >{{ word.text }}</span
+                        >
+                    </template>
+                    <template v-else>{{ line.text }}</template>
                 </div>
                 <div v-if="lyrics.copyright && lyrics.lyrics" class="copyright">
                     {{ lyrics.copyright }}
@@ -190,6 +202,17 @@ onMounted(() => {
 
     .currentLine {
         color: white !important;
+    }
+
+    .currentLine .word {
+        color: rgba(255, 255, 255, 0.4);
+        animation: word-sung 250ms linear forwards;
+    }
+
+    @keyframes word-sung {
+        to {
+            color: white;
+        }
     }
 
     .seenLine {

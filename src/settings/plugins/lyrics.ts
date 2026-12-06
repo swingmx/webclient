@@ -48,4 +48,12 @@ const trust_cloud_lyrics = <Setting>{
     flag: 'premium',
 }
 
-export default [toggle_lyrics_plugin, auto_download_lyrics, auto_download_on_unsynced, trust_cloud_lyrics]
+const prefer_wbw_lyrics = <Setting>{
+    title: t('Settings.Plugins.Lyrics.PreferWordByWord.Title'),
+    desc: t('Settings.Plugins.Lyrics.PreferWordByWord.Desc'),
+    type: SettingType.binary,
+    state: () => useSettings().prefer_wbw_lyrics,
+    action: () => useSettings().togglePreferWbwLyrics(),
+}
+
+export default [toggle_lyrics_plugin, auto_download_lyrics, auto_download_on_unsynced, trust_cloud_lyrics, prefer_wbw_lyrics]

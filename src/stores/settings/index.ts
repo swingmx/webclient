@@ -64,6 +64,7 @@ export default defineStore('settings', {
             overide_unsynced: false,
         },
         trust_cloud_lyrics: false,
+        prefer_wbw_lyrics: false,
         lasftfm_token: '',
         lastfm_api_key: '',
         lastfm_api_secret: '',
@@ -353,6 +354,9 @@ export default defineStore('settings', {
                 !this.show_albums_as_singles,
                 'show_albums_as_singles'
             )
+        },
+        togglePreferWbwLyrics() {
+            this.prefer_wbw_lyrics = !this.prefer_wbw_lyrics
         },
         async toggleTrustCloudLyrics() {
             return await this.genericToggleSetting('trustCloudLyrics', !this.trust_cloud_lyrics, 'trust_cloud_lyrics')
