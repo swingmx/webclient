@@ -37,7 +37,7 @@
             </template>
         </Header>
         <template v-if="showingMixes">
-            <CardRow v-if="mixes.length" class="savedmixes" :items="mixes" />
+            <CardRow v-if="mixes.length" :items="mixes" />
             <NoItems
                 :flag="pStore.savedMixes !== null && !mixes.length"
                 :icon="PlaylistSvg"
@@ -152,16 +152,6 @@ const playlists = computed(() => {
         }
     }
 
-    .grid {
-        grid-template-columns: repeat(auto-fill, minmax($cardwidth, 1fr));
-        gap: 2.5rem 1.5rem;
-
-        @include mediumPhones {
-            grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
-            gap: 1rem;
-        }
-    }
-
     .playlistcontrols {
         display: flex;
         flex-wrap: wrap;
@@ -170,7 +160,8 @@ const playlists = computed(() => {
         margin-top: 1rem;
     }
 
-    .savedmixes {
+    // playlists and saved mixes share one grid
+    .cardlistrow {
         padding: 0 $medium;
     }
 

@@ -1,7 +1,7 @@
 <template>
   <div class="playlistcardgroup">
     <h3>{{ title }}</h3>
-    <div class="grid">
+    <div class="cardlistrow">
       <PlaylistCard v-for="p in playlists" :key="p.id" :playlist="p" />
     </div>
   </div>
