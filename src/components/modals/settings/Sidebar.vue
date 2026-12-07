@@ -14,7 +14,7 @@
                 </div>
                 <div class="gitems">
                     <div
-                        v-for="item in group.groups"
+                        v-for="item in group.groups.filter(i => (i.show_if ? i.show_if() : true))"
                         :key="item.title"
                         class="gitem rounded-sm"
                         :class="{
