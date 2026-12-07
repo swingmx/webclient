@@ -100,10 +100,12 @@ export default defineStore('settings', {
         // last known classical_on, kept across reloads
         classical_available: false,
         home_tab: 'home',
+        in_docker: false,
     }),
     actions: {
         mapDbSettings(settings: DBSettings) {
             this.version = settings.version
+            this.in_docker = !!settings.inDocker
             this.public_key = settings.serverId
             this.root_dirs = settings.rootDirs
             this.feat = settings.extractFeaturedArtists

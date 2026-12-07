@@ -11,6 +11,7 @@ import useAlbumStore from '@/stores/pages/album'
 import usePlaylistStore from '@/stores/pages/playlist'
 import useWorkStore from '@/stores/pages/work'
 import useQueueStore from '@/stores/queue'
+import useSettingsStore from '@/stores/settings'
 import useTracklist from '@/stores/queue/tracklist'
 import { getAddToPlaylistOptions, get_find_on_social } from './utils'
 import { useT } from '@/i18n'
@@ -183,7 +184,7 @@ export default async (track: Track): Promise<Option[]> => {
         go_to_album,
         go_to_folder,
         go_to_artist,
-        open_in_explorer,
+        ...(useSettingsStore().in_docker ? [] : [open_in_explorer]),
         get_find_on_social('track', `${track.title} ${track.artists[0].name}`),
         // del_track,
     ]
