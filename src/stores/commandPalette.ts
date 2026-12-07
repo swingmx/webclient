@@ -46,6 +46,7 @@ let worker: Worker | null = null
 let artists: PaletteArtist[] = []
 let albums: PaletteAlbum[] = []
 let searchId = 0
+let lastQuery = ''
 let matchId = 0
 const matches = new Map<number, (artist: PaletteArtist | null) => void>()
 
@@ -101,7 +102,7 @@ export default defineStore('commandPalette', {
             if (data.type === 'index') {
                 toItems(data.index)
                 this.ready = true
-                if (this.visible) this.search('')
+                if (this.visible) this.search(lastQuery)
             }
 
             if (data.type === 'match') {
@@ -116,6 +117,7 @@ export default defineStore('commandPalette', {
         },
         search(q: string) {
             searchId++
+            lastQuery = q
             if (!q.trim()) {
                 this.results = markRaw(artists.slice(0, 20))
                 return
