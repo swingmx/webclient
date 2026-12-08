@@ -66,7 +66,12 @@ async function playFromPage(index: number) {
   const hash = route.params.hash as string;
   const artist = route.query.artist as string;
 
-  if (tracklist.from.type == FromOptions.artist && tracklist.from.artisthash == hash) {
+  // reuse the queue only while it still matches the page, else the index plays another track
+  const sameList =
+    tracklist.tracklist.length === tracks.value.length &&
+    tracklist.tracklist[index]?.trackhash === tracks.value[index].trackhash;
+
+  if (tracklist.from.type == FromOptions.artist && tracklist.from.artisthash == hash && sameList) {
     queue.play(index);
     return;
   }

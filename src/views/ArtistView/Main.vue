@@ -241,7 +241,11 @@ const scrollerItems = computed(() => {
 async function handlePlay(index: number) {
     const { tracks, works } = await getArtistTracks(store.info.artisthash)
     tracklist.setFromArtist(store.info.artisthash, store.info.name, tracks, works)
-    queue.play(index)
+
+    // the fresh list may be ordered differently from the page, so find the clicked track in it
+    const clicked = store.tracks[index]?.trackhash
+    const at = tracks.findIndex(track => track.trackhash === clicked)
+    queue.play(at === -1 ? index : at)
 }
 
 onBeforeRouteUpdate(async (to, from) => {

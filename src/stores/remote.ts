@@ -985,6 +985,14 @@ export default defineStore('remote', () => {
     document.addEventListener('seeked', report, true)
     // Heartbeats arrive every 5s; a stream that stays quiet longer is dead even if the browser hasn't noticed.
     setInterval(() => es && Date.now() - heard > 15000 && lost(), 5000)
+    // A hidden or sleeping tab's timers are throttled, so the check above and the retries run late or
+    // never. Coming back to the page reconnects right away instead.
+    async function wake() {
+        if (document.hidden || !settings.use_remote_control) return
+        if (es && Date.now() - heard > 15000) await lost()
+        if (!es) init()
+    }
+    document.addEventListener('visibilitychange', wake)
     let lastClock = -1
     setInterval(() => {
         if (!queue.playing) return
