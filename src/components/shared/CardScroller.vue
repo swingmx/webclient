@@ -46,7 +46,6 @@ import AlbumCard from './AlbumCard.vue'
 import ArtistCard from './ArtistCard.vue'
 import CardContent from './CardContent.vue'
 import FavoritesCard from './FavoritesCard.vue'
-import FolderCard from './FolderCard.vue'
 import TrackCard from './TrackCard.vue'
 
 const props = defineProps<{
@@ -92,8 +91,6 @@ function getComponent(type: string) {
             return TrackCard
         case 'artist':
             return ArtistCard
-        case 'folder':
-            return FolderCard
         case 'playlist':
             return PlaylistCard
         case 'favorite':
@@ -122,10 +119,6 @@ function getProps(item: { type: string; item?: any; with_helptext?: boolean }) {
         case 'artist':
             return {
                 artist: item.item,
-            }
-        case 'folder':
-            return {
-                folder: item.item,
             }
         case 'playlist':
             return {

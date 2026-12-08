@@ -19,11 +19,6 @@
   --layout-panel-border: 1px solid var(--color-neutral-700);
   --layout-scrollbar-inset: 4px; // a barra de rolagem das páginas começa e termina a 4 das bordas do painel
 
-  // Faixa de título da página (PageBar): o que sobrou da TopBar, que saiu em 3.35.0 (a busca, o usuário e o Settings foram para o SidePanel).
-  // Guarda só o título da página (o voltar e avançar saíram na 3.37.0, a pedido do Rodrigo; a faixa some nas páginas sem título).
-  --pagebar-height: 52px; // altura mínima da faixa (era a da TopBar)
-  --pagebar-padding: 4px var(--layout-gutter);
-
   // Fonte do app inteiro: Satoshi Variable (pesos 300 a 900), arquivo do próprio cliente (assets/fonts, sem CDN).
   // Os caracteres que ela não tem (japonês, coreano, emoji) caem na fonte seguinte da lista. O `body`
   // (assets/scss/Global/index.scss), os botões (Global/basic.scss) e os campos (Global/inputs.scss) usam esta

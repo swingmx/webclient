@@ -16,3 +16,11 @@ const resetClient = () => {
   router.go(0);
 };
 </script>
+
+<style lang="scss">
+.settingsnav {
+  display: flex;
+  justify-content: center;
+  margin: 2rem 0 1rem;
+}
+</style>

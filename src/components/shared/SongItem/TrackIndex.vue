@@ -1,9 +1,9 @@
 <template>
   <div
     class="index t-center ellip"
+    :class="{ 'ready': !showInlineFavIcon && !reorderable && !panel, reorderable, held, panel }"
     @click.prevent="!reorderable && !panel && $emit('addToFav')"
     @dblclick.prevent.stop="() => {}"
-    :class="{ 'ready': !showInlineFavIcon && !reorderable && !panel, reorderable, held, panel }"
     @pointerdown="rememberPointer"
     @contextmenu="stopTouchMenu"
   >
@@ -18,7 +18,7 @@
       @pointerenter="$emit('dragHover')"
       @pointerdown="$emit('dragStart', $event)"
     ></div>
-    <div class="heart-icon" v-else-if="!showInlineFavIcon">
+    <div v-else-if="!showInlineFavIcon" class="heart-icon">
       <HeartSvg :state="is_fav" :no_emit="true" />
     </div>
   </div>

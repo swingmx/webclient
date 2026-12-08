@@ -2,12 +2,13 @@
   <div
     class="v-scroll-page"
     :class="{ isSmall, isMedium }"
-    style="height: 100%"
+    style="height: 100%; display: flex; flex-direction: column"
   >
+    <h2 class="artist-tracks-title ellip">{{ route.query.artist || $t('NavTitles.ArtistTracks') }}</h2>
     <RecycleScroller
       v-slot="{ item, index }"
       class="scroller"
-      style="height: 100%"
+      style="flex: 1; min-height: 0"
       :items="scrollerItems"
       :item-size="itemHeight"
       key-field="id"
@@ -75,3 +76,10 @@ async function playFromPage(index: number) {
   queue.play(index);
 }
 </script>
+
+<style lang="scss">
+.artist-tracks-title {
+  margin: 0;
+  padding: 1rem var(--layout-gutter) 0.5rem;
+}
+</style>

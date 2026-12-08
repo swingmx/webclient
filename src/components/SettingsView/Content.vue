@@ -24,6 +24,7 @@
       :group="group"
     />
     <About v-if="currentTab?.title === 'About'" />
+    <Nav />
     <div class="version t-center">
       <b>MUSIX - v{{ settings.version }}</b>
     </div>
@@ -40,6 +41,7 @@ import useSettings from "@/stores/settings";
 
 import Group from "./Group.vue";
 import About from "./About.vue";
+import Nav from "./Nav.vue";
 import GenericTabs from "@/components/shared/GenericTabs.vue";
 import GenericHeader from "@/components/shared/GenericHeader.vue";
 
