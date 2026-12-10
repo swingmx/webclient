@@ -262,6 +262,9 @@
   --queue-header-pad-top: 4px; // acima do cabeçalho do grupo
 
   // FeedPanel (painel da Home, nó 12408:1935; cartões ArtistThumb e AlbumThumb). Textos: ver os estilos de texto abaixo.
+  // Grelha de pontos no fundo da Home (Rodrigo, 2026-12-10): pontos brancos a 2,7% de opacidade, de 16 em 16 px (decisão de identidade, ainda sem estilo no Penpot)
+  --feedpanel-dot-color: rgb(255 255 255 / 2.7%);
+  --feedpanel-dot-gap: 16px;
   --feedpanel-padding-top: 8px;
   --feedpanel-padding-right: 16px; // inclui a barra de rolagem: a rolagem de 7 px sai dele (ver .feedpanel)
   --feedpanel-padding-bottom: 12px;
