@@ -72,6 +72,9 @@ watch(
     overflow-y: auto;
     // the thin scrollbar sits inside the right padding of the Figma, not next to it
     scrollbar-gutter: stable;
+    // the grid of dots behind the blocks (identity of 2026-12-10); it scrolls with the content
+    background: radial-gradient(circle at 1px 1px, var(--feedpanel-dot-color) 1.3px, transparent 1.6px) 0 0 / var(--feedpanel-dot-gap)
+        var(--feedpanel-dot-gap);
     padding: var(--feedpanel-padding-top) calc(var(--feedpanel-padding-right) - var(--feedpanel-scrollbar-width))
         var(--feedpanel-padding-bottom) var(--feedpanel-padding-left);
 
