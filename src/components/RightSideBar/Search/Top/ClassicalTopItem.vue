@@ -8,16 +8,15 @@
         <div class="info">
             <div v-if="!isPerson && top.composer" class="composer ellip">{{ top.composer }}</div>
             <h3>{{ isMovement ? top.title : top.name }}</h3>
-            <div v-if="top.type === 'work' && top.nickname" class="serif">“{{ top.nickname }}”</div>
+            <div v-if="top.type === 'work' && (top.nickname || top.subtitle)" class="serif">“{{ top.nickname || top.subtitle }}”</div>
             <div v-if="isMovement" class="from">
                 {{ $t('Search.From') }} <span class="serif">{{ top.work }}</span>
             </div>
             <div v-if="top.type === 'composer' && lifeLine" class="serif">{{ lifeLine }}</div>
             <div class="meta">
-                <span class="chip">{{ $t(`Search.${top.type}`) }}</span>
+                <MasterFlag :bitrate="1200" :text="$t(`Search.${top.type}`)" />
                 <span class="ellip">{{ details }}</span>
             </div>
-            <div v-if="top.performers" class="performers ellip">{{ top.performers }}</div>
         </div>
 
         <div class="buttons">
@@ -62,6 +61,7 @@ import composerTint from '@/utils/composerTint'
 
 import Moresvg from '@/assets/icons/more.svg'
 import PlaySvg from '@/assets/icons/play.svg'
+import MasterFlag from '@/components/shared/MasterFlag.vue'
 import PersonImage from '@/components/shared/PersonImage.vue'
 import PlayBtn from '@/components/shared/PlayBtn.vue'
 
@@ -147,7 +147,9 @@ async function playWork() {
 
     .tile {
         display: flex;
-        align-items: flex-end;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
         padding: 0.75rem;
         background: var(--tile-bg);
         box-shadow: inset 0 0 0 0.5px color-mix(in srgb, var(--tile-label) 16%, transparent);
@@ -216,22 +218,8 @@ async function playWork() {
         min-width: 0;
     }
 
-    .chip {
+    .master-flag {
         flex-shrink: 0;
-        padding: 2px $small;
-        border-radius: 2rem;
-        background-color: $gray4;
-        color: $white;
-        font-size: 11px;
-        font-weight: 700;
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
-    }
-
-    .performers {
-        font-size: 14px;
-        color: $gray1;
-        margin-top: $smaller;
     }
 }
 </style>

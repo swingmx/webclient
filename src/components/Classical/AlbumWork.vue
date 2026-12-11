@@ -6,8 +6,22 @@
             @click="single && $emit('playThis', movements[0].trackhash)"
             @contextmenu.prevent="single && showMenu($event, movements[0])"
         >
+            <!-- a work of several movements has no number of its own: its tile is there, and favorites it -->
             <TrackIndex
-                v-if="work.workhash"
+                v-if="!single && work.workhash"
+                class="work-tile"
+                :style="workTint(work.workhash)"
+                :index="mark"
+                :is_fav="work.is_favorite"
+                :show-inline-fav-icon="false"
+                @click.stop
+                @add-to-fav="toggleFavorite"
+            />
+            <!-- a single-track work's tile carries its track number -->
+            <TrackIndex
+                v-else-if="work.workhash"
+                class="work-tile numbered"
+                :style="workTint(work.workhash)"
                 :index="single ? movements[0].track : ''"
                 :is_fav="work.is_favorite"
                 :show-inline-fav-icon="false"
@@ -16,16 +30,6 @@
             />
             <div v-else class="number">{{ single ? movements[0].track : '' }}</div>
             <div class="info">
-                <div v-if="work.composer" class="composer">
-                    <RouterLink
-                        v-if="work.composer_hash"
-                        :to="{ name: Routes.artist, params: { hash: work.composer_hash } }"
-                        @click.stop
-                    >
-                        {{ work.composer }}
-                    </RouterLink>
-                    <template v-else>{{ work.composer }}</template>
-                </div>
                 <div class="title">
                     <RouterLink
                         v-if="work.workhash"
@@ -102,6 +106,8 @@ import { Routes } from '@/router'
 import useQueueStore from '@/stores/queue'
 import useSettings from '@/stores/settings'
 import formatSeconds from '@/utils/useFormatSeconds'
+import { workTint } from '@/utils/composerTint'
+import personInitials from '@/utils/personInitials'
 
 import MoreSvg from '@/assets/icons/more.svg'
 import PlaySvg from '@/assets/icons/play.svg'
@@ -128,12 +134,16 @@ const menuOn = ref(false)
 
 const movements = computed(() => props.work.movements)
 const single = computed(() => movements.value.length === 1)
+// the tile's text: the first catalogue number, else the composer's initials
+const mark = computed(() => props.work.catalogue_ids[0]?.name || personInitials(props.work.composer ?? ''))
 const nickname = computed(() => props.work.nickname || props.work.subtitle)
 
 const notes = computed(() => {
     const parts: string[] = []
     if (props.work.arrangement) parts.push(props.work.arrangement)
-    parts.push(...props.work.catalogue_ids.map(id => id.name))
+    // the composer where known, since the tile already carries the catalogue number; else the numbers
+    if (props.work.composer) parts.push(props.work.composer)
+    else parts.push(...props.work.catalogue_ids.map(id => id.name))
     if (!single.value) parts.push(t('Views.WorkView.MovementCount', { n: movements.value.length }, movements.value.length))
     return parts.join(' · ')
 })
@@ -186,7 +196,8 @@ function showMenu(e: MouseEvent, movement: ClassicalMovement) {
     .work-head,
     .movement {
         display: grid;
-        grid-template-columns: 2.5rem 1fr max-content 2.5rem;
+        // the first column is as wide as a work's tile
+        grid-template-columns: 3rem 1fr max-content 2.5rem;
         align-items: center;
         gap: 0.75rem;
         padding: 0.5rem 0.5rem;
@@ -201,6 +212,48 @@ function showMenu(e: MouseEvent, movement: ClassicalMovement) {
         > .index {
             height: auto;
             align-self: stretch;
+        }
+    }
+
+    // the size of a work row's tile on a composer's page
+    .work-head > .work-tile {
+        width: 3rem;
+        height: 3rem;
+        align-self: center;
+        cursor: pointer;
+        border-radius: 0.4rem;
+        background: var(--tile-bg);
+        box-shadow: inset 0 0 0 0.5px color-mix(in srgb, var(--tile-label) 16%, transparent);
+        color: var(--tile-label);
+        font-family: Georgia, 'Times New Roman', serif;
+        font-size: 0.7rem;
+        white-space: normal;
+        // the heart slides in from inside the tile, cut off at its edge
+        overflow: hidden !important;
+
+        .text {
+            opacity: 1;
+            transform: none;
+            padding: 0.3rem;
+            text-align: center;
+            line-height: 1.05;
+        }
+
+        .heart-icon {
+            left: 0;
+            transform: translateX(-1rem);
+        }
+
+        // a track number sits in the middle, in the list's own number style
+        &.numbered {
+            font-family: inherit;
+            font-size: 0.8rem;
+
+            .text {
+                margin: auto 0;
+                padding: 0;
+                text-align: center;
+            }
         }
     }
 
@@ -234,21 +287,6 @@ function showMenu(e: MouseEvent, movement: ClassicalMovement) {
         display: flex;
         flex-direction: column;
         gap: 3px;
-    }
-
-    .composer {
-        font-size: 12px;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        color: $gray1;
-
-        a {
-            color: inherit;
-
-            &:hover {
-                text-decoration: underline;
-            }
-        }
     }
 
     .title {

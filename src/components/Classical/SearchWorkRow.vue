@@ -20,7 +20,6 @@
             <span>{{ row.mark }}</span>
         </div>
         <div class="text">
-            <div class="composer ellip">{{ row.composer }}</div>
             <div class="title ellip">
                 {{ row.title }}<span v-if="row.nickname" class="nickname"> “{{ row.nickname }}”</span>
             </div>
@@ -52,7 +51,6 @@ import { paths } from '@/config'
 import { favType } from '@/enums'
 import { showTrackContextMenu } from '@/helpers/contextMenuHandler'
 import favoriteHandler from '@/helpers/favoriteHandler'
-import { useT } from '@/i18n'
 import { Track, WorkTile } from '@/interfaces'
 import { Routes } from '@/router'
 import { formatSeconds } from '@/utils'
@@ -78,7 +76,6 @@ defineEmits<{
     (e: 'playThis'): void
 }>()
 
-const { t } = useT()
 const settings = useSettings()
 const menuOn = ref(false)
 const indexed = computed(() => props.index !== undefined && !isSmall.value)
@@ -97,19 +94,17 @@ const link = computed(() => ({
 }))
 
 /**
- * The tile and the three text lines of a work or a movement.
+ * The tile and the two text lines of a work or a movement.
  */
 const row = computed(() => {
     const work = props.work
     if (work) {
-        const movements = t('Views.WorkView.MovementCount', { n: work.movement_count }, work.movement_count)
         return {
             mark: work.mark,
             tint: work.tint,
-            composer: work.composer,
             title: work.name,
-            nickname: work.nickname,
-            sub: [work.catalogue, movements].filter(Boolean).join(' · '),
+            nickname: work.nickname || work.subtitle,
+            sub: [work.catalogue, work.composer].filter(Boolean).join(' · '),
             duration: work.duration,
         }
     }
@@ -117,7 +112,6 @@ const row = computed(() => {
     return {
         mark: '',
         tint: null,
-        composer: info.composer,
         title: info.title,
         nickname: null,
         sub: info.sub,
@@ -175,7 +169,9 @@ function showMenu(e: MouseEvent) {
         width: 3rem;
         height: 3rem;
         display: flex;
-        align-items: flex-end;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
         padding: 0.3rem;
         border-radius: 0.4rem;
         background: var(--tile-bg);
@@ -205,13 +201,6 @@ function showMenu(e: MouseEvent) {
 
     .text {
         min-width: 0;
-    }
-
-    .composer {
-        font-size: 11px;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        color: $gray1;
     }
 
     .title {

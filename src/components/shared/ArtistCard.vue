@@ -119,6 +119,11 @@ const showContextMenu = (e: MouseEvent) => {
         object-fit: cover;
     }
 
+    // initials in place of a missing image keep their own centring
+    .artist-image.person-initials {
+        display: flex;
+    }
+
     .rhelp {
         margin-top: $medium;
     }

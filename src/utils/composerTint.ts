@@ -20,3 +20,13 @@ export default function composerTint(tint: number | null | undefined) {
         '--tile-label': label,
     }
 }
+
+/**
+ * A palette entry of a work's own, picked by its hash, so a list of one
+ * composer's works is a mix of colours. The same pick as the iOS app's.
+ */
+export function workTint(workhash: string) {
+    let hash = 5381
+    for (let i = 0; i < workhash.length; i++) hash = (Math.imul(hash, 33) + workhash.charCodeAt(i)) >>> 0
+    return composerTint(hash % PALETTE.length)
+}

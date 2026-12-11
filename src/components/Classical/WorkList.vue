@@ -36,19 +36,24 @@
             v-for="work in shown"
             :key="work.workhash"
             :to="{ name: Routes.work, params: { token: work.workhash }, query: { albumhash: work.albumhash } }"
-            class="row"
-            :class="{ 'no-year': showComposer, 'rounded-sm': compact }"
+            class="row rounded-sm"
+            :class="{ 'no-year': showComposer, 'no-duration': hideDuration }"
         >
             <div class="main">
-                <div v-if="showComposer && work.composer" class="composer ellip">{{ work.composer }}</div>
-                <div class="name ellip">
-                    {{ work.name }}
-                    <span v-if="work.nickname" class="nickname">“{{ work.nickname }}”</span>
+                <div v-if="work.mark" class="tile" :style="workTint(work.workhash)">
+                    <span>{{ work.mark }}</span>
                 </div>
-                <div class="meta ellip">{{ meta(work) }}</div>
+                <div class="text">
+                    <div v-if="showComposer && work.composer" class="composer ellip">{{ work.composer }}</div>
+                    <div class="name ellip">
+                        {{ work.name }}
+                        <span v-if="work.nickname || work.subtitle" class="nickname">“{{ work.nickname || work.subtitle }}”</span>
+                    </div>
+                    <div class="meta ellip">{{ meta(work) }}</div>
+                </div>
             </div>
             <template v-if="!compact">
-                <div class="duration">{{ work.duration ? formatSeconds(work.duration) : '' }}</div>
+                <div v-if="!hideDuration" class="duration">{{ work.duration ? formatSeconds(work.duration) : '' }}</div>
                 <div class="recordings">{{ rightLabel(work) }}</div>
                 <div v-if="!showComposer" class="year">{{ work.year_composed ?? '' }}</div>
             </template>
@@ -65,6 +70,7 @@ import { PersonFilter, WorkRow } from '@/interfaces'
 import { Routes } from '@/router'
 import { RouteLocationRaw } from 'vue-router'
 import formatSeconds from '@/utils/useFormatSeconds'
+import { workTint } from '@/utils/composerTint'
 
 const props = defineProps<{
     artisthash: string
@@ -82,6 +88,8 @@ const props = defineProps<{
     columns?: number
     // small cards in a grid, without the date and duration
     compact?: boolean
+    // leave the duration out where rows are short of room, as on the classical home
+    hideDuration?: boolean
     // compact grid rows to show; works past them are left out
     maxRows?: number
 }>()
@@ -139,7 +147,7 @@ function meta(work: WorkRow) {
 
 <style lang="scss">
 .work-list {
-    padding: 2rem 0.75rem 1rem 0.75rem;
+    padding: 1rem 0.75rem 1rem 0.75rem;
 
     .heading {
         display: flex;
@@ -174,8 +182,7 @@ function meta(work: WorkRow) {
 
         .row {
             grid-template-columns: minmax(0, 1fr);
-            border-top: none;
-            background-color: $gray5;
+            background-color: #121212;
             margin: 0;
 
             &:hover {
@@ -209,11 +216,11 @@ function meta(work: WorkRow) {
         grid-template-columns: 1fr 4rem 6rem 3.75rem;
         align-items: center;
         gap: 1rem;
-        padding: 1rem 0.75rem;
-        border-top: solid 1px $gray5;
+        padding: $small $small;
         color: inherit;
 
-        margin: 0 -0.75rem 0 -0.75rem;
+        // the row's text stays in line with the heading above it
+        margin: 0 (-$small);
 
         &:hover {
             background-color: $gray5;
@@ -221,6 +228,14 @@ function meta(work: WorkRow) {
 
         &.no-year {
             grid-template-columns: 1fr 4rem 6rem;
+        }
+
+        &.no-duration {
+            grid-template-columns: 1fr 6rem 3.75rem;
+
+            &.no-year {
+                grid-template-columns: 1fr 6rem;
+            }
         }
     }
 
@@ -240,7 +255,42 @@ function meta(work: WorkRow) {
     }
 
     .main {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
         min-width: 0;
+    }
+
+    .text {
+        min-width: 0;
+    }
+
+
+    // as the search work row's tile
+    .tile {
+        flex-shrink: 0;
+        width: 3rem;
+        height: 3rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 0.3rem;
+        border-radius: 0.4rem;
+        background: var(--tile-bg);
+        box-shadow: inset 0 0 0 0.5px color-mix(in srgb, var(--tile-label) 16%, transparent);
+        color: var(--tile-label);
+        font-family: Georgia, 'Times New Roman', serif;
+        font-size: 0.7rem;
+        overflow: hidden;
+
+        span {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            line-height: 1.05;
+        }
     }
 
     .name {
@@ -251,6 +301,13 @@ function meta(work: WorkRow) {
             font-style: italic;
             font-weight: 400;
         }
+    }
+
+    // rows that name the composer have three lines of text; the tile is as tall as they are
+    .row.no-year .tile {
+        width: 3.625rem;
+        height: 3.625rem;
+        font-size: 0.8rem;
     }
 
     .meta {
@@ -283,7 +340,9 @@ function meta(work: WorkRow) {
             align-items: flex-start;
         }
 
-        .row {
+        .row,
+        .row.no-duration,
+        .row.no-duration.no-year {
             grid-template-columns: 1fr max-content;
         }
 

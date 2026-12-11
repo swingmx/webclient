@@ -7,7 +7,7 @@
             borderColor: bg_color ? bg_color : '',
             color: bg_color ? getShift(bg_color, [100, 100]) : '',
         }"
-        @click="playFrom(source)"
+        @click="source && playFrom(source)"
     >
         <playBtnSvg />
         <div class="text">{{ $t('Common.Play') }}</div>
@@ -22,7 +22,8 @@ import playBtnSvg from '@/assets/icons/play.svg'
 import { playFrom } from '@/helpers/usePlayFrom'
 
 defineProps<{
-    source: playSources
+    // without a source, the parent handles the click
+    source?: playSources
     bg_color?: string
 }>()
 </script>

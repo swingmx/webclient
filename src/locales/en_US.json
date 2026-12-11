@@ -936,6 +936,8 @@
     },
     "ComposerView": {
       "Composer": "Composer",
+      "BornIn": "born in {place}",
+      "And": "and",
       "WorksInLibrary": "{n} work in library | {n} works in library",
       "AlbumCount": "{n} album | {n} albums",
       "PlayAll": "Play all",

@@ -13,9 +13,17 @@
         @dblclick.prevent.stop="() => emit('playThis')"
         @contextmenu.prevent="showMenu"
     >
-        <div v-if="numbered" class="movement-number" :class="{ current: isCurrent }">
-            {{ movementNumber }}
-        </div>
+        <TrackIndex
+            v-if="numbered"
+            class="movement-number"
+            :class="{ current: isCurrent }"
+            :style="workTint(tileSeed ?? '')"
+            :index="movementNumber"
+            :is_fav="is_fav"
+            :show-inline-fav-icon="false"
+            @click.stop
+            @add-to-fav="addToFav(track.trackhash)"
+        />
         <div v-else class="album-art">
             <img :src="paths.images.thumb.small + track.image" :style="blurhashStyle(track.blurhash)" />
             <div
@@ -61,6 +69,7 @@ import useTracklist from '@/stores/queue/tracklist'
 
 import { paths } from '@/config'
 import blurhashStyle from '@/utils/blurhashStyle'
+import { workTint } from '@/utils/composerTint'
 import formatSeconds from '@/utils/useFormatSeconds'
 import { favType } from '@/enums'
 import { showTrackContextMenu as showContext } from '@/helpers/contextMenuHandler'
@@ -71,6 +80,7 @@ import DelSvg from '@/assets/icons/plus.svg'
 import ArtistName from './ArtistName.vue'
 import HeartSvg from './HeartSvg.vue'
 import TrackDuration from './SongItem/TrackDuration.vue'
+import TrackIndex from './SongItem/TrackIndex.vue'
 
 const props = defineProps<{
     track: Track | ClassicalMovement
@@ -80,6 +90,8 @@ const props = defineProps<{
     index?: number
     isClassicalTrack?: boolean
     numbered?: boolean
+    // picks the colour of a numbered row's tile: the work's hash
+    tileSeed?: string
     // gray text after the title, such as a movement's arrangement
     note?: string | null
 }>()
@@ -140,22 +152,48 @@ onBeforeUnmount(() => {
 }
 
 .track-item.numbered {
-    padding: 1.25rem $small;
-    border-radius: 0;
-    border-top: solid 1px $gray5;
+    padding: $small;
+    // the tile's number gives way to a heart on hover, as a song row's index does
+    @include fav-index;
 
-    .movement-number {
+    // the movement's position on a tile like its work's
+    > .movement-number {
         width: 3rem;
+        height: 3rem;
         margin-right: $medium;
-        display: flex;
-        justify-content: center;
-        position: relative;
+        align-items: center;
+        cursor: pointer;
+        border-radius: 0.4rem;
+        // the heart slides in from inside the tile, cut off at its edge
+        overflow: hidden !important;
+        background: var(--tile-bg);
+        box-shadow: inset 0 0 0 0.5px color-mix(in srgb, var(--tile-label) 16%, transparent);
         font-family: Georgia, 'Times New Roman', serif;
-        font-size: 1.35rem;
-        color: $gray1;
+        font-size: 1.1rem;
+        color: var(--tile-label);
 
         &.current {
             color: $white;
+        }
+
+        // both centred on the tile, not offset as in a song row's narrow column
+        .text {
+            opacity: 1;
+            transform: none;
+        }
+
+        .heart-icon {
+            left: 0;
+            transform: translateX(-1rem);
+
+            // not the corner heart drawn over a track's album art
+            .heart-button {
+                position: static;
+                width: 2rem;
+                height: 2rem;
+                background-color: transparent;
+                opacity: 1;
+            }
         }
     }
 

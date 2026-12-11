@@ -266,11 +266,7 @@ button {
     padding: 0 $smaller;
     border-radius: $smaller;
     font-size: 12px !important;
-}
-
-.experimental {
-    border: solid 1px $yellow;
-    color: $yellow;
+    text-transform: capitalize;
 }
 
 .badge.new {
@@ -284,7 +280,8 @@ button {
 }
 
 // same colors as MasterFlag
-.badge.beta {
+.badge.beta,
+.badge.experimental {
     color: rgb(255, 153, 0);
     background-color: rgba(184, 108, 21, 0.281);
 }

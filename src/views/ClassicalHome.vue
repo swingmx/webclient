@@ -46,6 +46,7 @@
                 filter-key=""
                 :filter="null"
                 :show-composer="true"
+                :hide-duration="true"
                 :more-to="{ name: Routes.classicalWorks, query: { sort: 'added' } }"
             />
             <WorkList
@@ -57,6 +58,7 @@
                 filter-key=""
                 :filter="null"
                 :show-composer="true"
+                :hide-duration="true"
                 :more-to="{ name: Routes.favoriteWorks }"
             />
         </div>
@@ -123,6 +125,7 @@
             filter-key=""
             :filter="null"
             :show-composer="true"
+            :hide-duration="true"
         />
 
         <PeopleGrid
@@ -341,7 +344,8 @@ onMounted(async () => {
         }
     }
 
-    .tile {
+    // only the era and type tiles, not the work tiles in the lists
+    .tiles .tile {
         padding: 1rem;
         background-color: #0c0c0c;
         color: inherit;

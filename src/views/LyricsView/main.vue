@@ -177,6 +177,8 @@ onBeforeUnmount(() => cancelAnimationFrame(frameId))
         // in case the scrollbar is visible, move it to the far right
         margin-right: -2rem;
         padding-right: 2rem;
+        // #lyricsline--1 keeps the first line mostly clear of the fade
+        mask-image: linear-gradient(to bottom, transparent, #000 4rem);
         @include hideScrollbars;
     }
 
@@ -196,8 +198,8 @@ onBeforeUnmount(() => cancelAnimationFrame(frameId))
         margin: 0 auto;
     }
 
-    #np-lyrics-synced::after,
-    .unsynced::after {
+    // outside #scrollbale, whose mask would clip it
+    &::after {
         content: '';
         position: absolute;
         bottom: 0;
@@ -210,7 +212,7 @@ onBeforeUnmount(() => cancelAnimationFrame(frameId))
     }
 
     #lyricsline--1 {
-        height: 2rem;
+        height: 3rem;
     }
 
     .line {

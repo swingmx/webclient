@@ -155,7 +155,6 @@ export interface ClassicalTopResult {
     movement_count?: number
     recording_count?: number
     duration?: number
-    performers?: string
     // movements
     title?: string
     work?: string
@@ -223,6 +222,7 @@ export interface WorkTile {
     composer: string | null
     name: string
     nickname: string | null
+    subtitle?: string | null
     catalogue: string | null
     movement_count: number
     duration: number
@@ -235,9 +235,12 @@ export interface WorkRow {
     albumhash: string | null
     name: string
     nickname: string | null
+    subtitle?: string | null
     composer?: string | null
     // catalogue ids, then the form when nobody else is credited
     meta: string
+    // the tile's text on composer and performer pages: the first catalogue id, else initials
+    mark?: string
     duration?: number
     // composer pages
     year_composed?: number
@@ -349,6 +352,7 @@ export interface ClassicalPersonPage {
     tint?: number | null
     // the parts after the person's kind, the chips before the counts, and the life years
     kicker: string[]
+    birthplace?: string | null
     chips: string[]
     years: string | null
     work_count: number

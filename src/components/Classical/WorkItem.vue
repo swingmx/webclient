@@ -8,6 +8,7 @@
                         title: numbered ? (movement.movement_name ?? movement.movement_title) : movement.movement_title,
                     }"
                     :numbered="numbered"
+                    :tile-seed="work.workhash"
                     :note="movement.arrangement"
                     :is-queue-track="$route.name === Routes.nowPlaying"
                     :is-classical-track="true"

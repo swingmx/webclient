@@ -15,7 +15,7 @@
             :class="{ circular: res_type === 'artist' }"
         />
         <div class="info" :class="{ 'is-artist': res_type === 'artist' }">
-            <div class="type pad-sm rounded">{{ res_type }}</div>
+            <MasterFlag :bitrate="1200" :text="res_type" />
             <div>
                 <h3>
                     {{ res_type === 'artist' ? item.name : item.title }}
@@ -74,6 +74,7 @@ import { showTrackContextMenu as showContext } from '@/helpers/contextMenuHandle
 import useSearchStore from '@/stores/search'
 
 import Moresvg from '@/assets/icons/more.svg'
+import MasterFlag from '@/components/shared/MasterFlag.vue'
 import ArtistName from '@/components/shared/ArtistName.vue'
 import { paths } from '@/config'
 import { Album, Artist, Track } from '@/interfaces'
@@ -159,14 +160,10 @@ function showMenu(e: MouseEvent) {
         object-fit: cover;
     }
 
-    .type {
-        font-size: 0.8rem;
-        font-weight: 500;
-        color: white;
-        background-color: $darkblue;
+    // the type label, shared with the classical top result
+    .master-flag {
+        margin-left: 0;
         width: max-content;
-        padding: 2px $small;
-        text-transform: capitalize;
     }
 
     .info {
