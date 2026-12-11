@@ -83,7 +83,8 @@ class AudioSource {
     }
 
     pausePlayingSource() {
-        navigator.mediaSession.playbackState = 'paused'
+        // O WebView do Android não tem Media Session: sem a checagem, a pausa quebra.
+        if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused'
         this.playingSource.pause()
     }
 
@@ -95,11 +96,13 @@ class AudioSource {
         if (this.requiredAPBlockBypass) this.applyAPBlockBypass()
 
         await this.playingSource.play().catch(this.handlers.onPlaybackError)
-        navigator.mediaSession.playbackState = 'playing'
-        navigator.mediaSession.setPositionState({
-            duration: trackDuration || this.playingSource.duration,
-            position: this.playingSource.currentTime,
-        })
+        if ('mediaSession' in navigator) {
+            navigator.mediaSession.playbackState = 'playing'
+            navigator.mediaSession.setPositionState({
+                duration: trackDuration || this.playingSource.duration,
+                position: this.playingSource.currentTime,
+            })
+        }
     }
 
     /**
