@@ -283,7 +283,7 @@ export const usePlayer = defineStore('player', () => {
     }
 
     const onAudioCanPlay = () => {
-        if (!queue.playing) {
+        if (!queue.playing || useRemote().elsewhere()) {
             audioSource.pausePlayingSource()
             return
         }

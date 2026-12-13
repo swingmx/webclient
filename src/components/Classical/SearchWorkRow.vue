@@ -15,7 +15,10 @@
             @click.stop
             @add-to-fav="toggleFav"
         />
-        <img v-if="track" class="thumb" :src="paths.images.thumb.small + track.image" />
+        <div v-if="track" class="thumb">
+            <img :src="paths.images.thumb.small + track.image" />
+            <PlayingIndicator :active="!!isCurrent" :playing="!!isCurrent && queue.playing" />
+        </div>
         <div v-else class="tile" :style="composerTint(row.tint)">
             <span>{{ row.mark }}</span>
         </div>
@@ -55,11 +58,13 @@ import { Track, WorkTile } from '@/interfaces'
 import { Routes } from '@/router'
 import { formatSeconds } from '@/utils'
 import { isSmall } from '@/stores/content-width'
+import useQueue from '@/stores/queue'
 import useSettings from '@/stores/settings'
 import composerTint from '@/utils/composerTint'
 
 import MoreSvg from '@/assets/icons/more.svg'
 import HeartSvg from '@/components/shared/HeartSvg.vue'
+import PlayingIndicator from '@/components/shared/SongItem/PlayingIndicator.vue'
 import TrackIndex from '@/components/shared/SongItem/TrackIndex.vue'
 
 const props = defineProps<{
@@ -77,6 +82,7 @@ defineEmits<{
 }>()
 
 const settings = useSettings()
+const queue = useQueue()
 const menuOn = ref(false)
 const indexed = computed(() => props.index !== undefined && !isSmall.value)
 
@@ -193,10 +199,23 @@ function showMenu(e: MouseEvent) {
     }
 
     .thumb {
+        position: relative;
         width: 3rem;
         height: 3rem;
-        object-fit: cover;
-        border-radius: 4px;
+
+        img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 4px;
+        }
+
+        // centred on the artwork, as SongItem's
+        .now-playing-track-indicator {
+            position: absolute;
+            inset: 0;
+            margin: auto;
+        }
     }
 
     .text {

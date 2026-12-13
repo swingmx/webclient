@@ -4,12 +4,42 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { Track } from '@/interfaces'
 
 const mocks = vi.hoisted(() => {
-    const element = () => ({ addEventListener: () => {}, currentTime: 0, paused: true, readyState: 0 })
+    const element = () => ({
+        addEventListener: () => {},
+        getAttribute: () => null,
+        pause: vi.fn(),
+        src: '',
+        currentTime: 0,
+        paused: true,
+        readyState: 0,
+    })
+    const queue = {
+        currentindex: 0,
+        currenttrack: {},
+        playing: false,
+        playPause: vi.fn(),
+        setPlaying: (on: boolean) => (queue.playing = on),
+        setCurrentIndex: () => {},
+        setDurationFromFile: () => {},
+        setCurrentDuration: () => {},
+    }
+    const tracklist = {
+        tracklist: [] as any[],
+        shuffled: false,
+        baseOrder: [] as any[],
+        from: {},
+        setNewList: (tracks: any[]) => (tracklist.tracklist = tracks),
+    }
     return {
         post: vi.fn(async (_url: string, _body: { ops: any[] }) => ({ data: {} })),
-        tracklist: { tracklist: [] as any[], shuffled: false, baseOrder: [] as any[], from: {} },
-        queue: { currentindex: 0, playing: false, playPause: vi.fn() },
-        audioSource: { playingSource: element(), standbySource: element() },
+        tracklist,
+        queue,
+        audioSource: {
+            playingSource: element(),
+            standbySource: element(),
+            playPlayingSource: vi.fn(),
+            pausePlayingSource: vi.fn(),
+        },
         get: vi.fn(async (): Promise<any> => ({ status: 204 })),
         settings: { repeat: 'none', remote_control_enabled: false, use_remote_control: false },
     }
@@ -19,7 +49,7 @@ vi.mock('axios', () => ({ default: { post: mocks.post, get: mocks.get } }))
 vi.mock('@/config', () => ({ getBaseUrl: () => '', paths: { api: { remote: '/remote' } } }))
 vi.mock('./colors', () => ({ default: () => ({}) }))
 vi.mock('./lyrics', () => ({ default: () => ({}) }))
-vi.mock('./player', () => ({ audioSource: mocks.audioSource, getUrl: () => '', usePlayer: () => ({}) }))
+vi.mock('./player', () => ({ audioSource: mocks.audioSource, getUrl: () => '', usePlayer: () => ({ clearNextAudio() {} }) }))
 vi.mock('./queue', () => ({ default: () => mocks.queue }))
 vi.mock('./queue/tracklist', () => ({ default: () => mocks.tracklist }))
 vi.mock('./settings', () => ({ default: () => mocks.settings }))
@@ -162,6 +192,64 @@ describe('coming back to a page whose stream died while it was away', () => {
         await vi.advanceTimersByTimeAsync(0)
 
         expect(streams).toHaveLength(1)
+    })
+
+    const audio = mocks.audioSource.playingSource
+    const phone = (playing: boolean) => ({
+        now: Date.now() / 1000,
+        devices: [],
+        version: 0,
+        volume: 1,
+        queue: { items: [] },
+        active_device_id: 'phone',
+        active_host_id: 'phone',
+        active_reachable: true,
+        playhead: { uid: null, position_ms: 0, playing, at: 1 },
+    })
+    const message = (event: string, data?: object) => (streams[0] as any).onmessage({ data: JSON.stringify({ event, data }) })
+    const open = async (state: object) => {
+        mocks.get.mockResolvedValue({ data: state })
+        ;(streams[0] as any).onopen()
+        await vi.advanceTimersByTimeAsync(0)
+    }
+
+    it('silences audio that starts here while another device is playing', async () => {
+        audio.paused = true
+        await open(phone(true))
+
+        audio.paused = false
+        audio.pause.mockClear()
+        message('playhead', { uid: null, position_ms: 0, playing: true, at: 2 })
+
+        expect(audio.pause).toHaveBeenCalled()
+    })
+
+    it('goes quiet and reconnects when a timer runs late while playing', async () => {
+        audio.paused = false
+        mocks.queue.playing = true
+        mocks.audioSource.pausePlayingSource.mockClear()
+
+        away(60_000)
+        await vi.advanceTimersByTimeAsync(5000)
+
+        expect(mocks.audioSource.pausePlayingSource).toHaveBeenCalled()
+        expect(mocks.queue.playing).toBe(false)
+        expect(streams).toHaveLength(2)
+    })
+
+    it('does not start playing when released before its queue arrives', async () => {
+        audio.paused = true
+        await open(phone(false))
+        mocks.audioSource.playPlayingSource.mockClear()
+
+        let arrive = (_: object) => {}
+        mocks.get.mockReturnValueOnce(new Promise(resolve => (arrive = resolve)))
+        message('activate', { playhead: { uid: 'u1', position_ms: 0, playing: false, at: 2 }, play: true })
+        message('release')
+        arrive({ data: { version: 1, items: [{ uid: 'u1', track: track('x') }], order: null, repeat: 'none', source: 'al:1' } })
+        await vi.advanceTimersByTimeAsync(0)
+
+        expect(mocks.audioSource.playPlayingSource).not.toHaveBeenCalled()
     })
 
     it('waits while the page is still hidden', async () => {

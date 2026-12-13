@@ -96,6 +96,11 @@
             width: 100%;
         }
 
+        // the playing wave is not dimmed like a number
+        .text:has(.now-playing-track-indicator) {
+            opacity: 1;
+        }
+
         // centered where .text puts the number
         .heart-icon {
             position: absolute;

@@ -44,12 +44,11 @@
                     <span>{{ work.mark }}</span>
                 </div>
                 <div class="text">
-                    <div v-if="showComposer && work.composer" class="composer ellip">{{ work.composer }}</div>
                     <div class="name ellip">
                         {{ work.name }}
                         <span v-if="work.nickname || work.subtitle" class="nickname">“{{ work.nickname || work.subtitle }}”</span>
                     </div>
-                    <div class="meta ellip">{{ meta(work) }}</div>
+                    <div class="meta ellip">{{ showComposer ? [work.composer, work.meta].filter(Boolean).join(' · ') : work.meta }}</div>
                 </div>
             </div>
             <template v-if="!compact">
@@ -134,14 +133,6 @@ function rightLabel(work: WorkRow) {
 
 function filterQuery(slug: string | null) {
     return slug ? { [props.filterKey]: slug } : {}
-}
-
-/**
- * The row's catalogue ids and form, then who else is on the recording.
- */
-function meta(work: WorkRow) {
-    const others = work.with?.length ? t('Views.ComposerView.With', { names: work.with.join(', ') }) : ''
-    return [work.meta, others].filter(Boolean).join(' · ')
 }
 </script>
 
@@ -239,17 +230,9 @@ function meta(work: WorkRow) {
         }
     }
 
-    .composer {
-        font-size: 12px;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        margin-bottom: 3px;
-    }
-
     .year,
     .recordings,
-    .meta,
-    .composer {
+    .meta {
         font-size: 0.85rem;
         color: $gray1;
     }
@@ -301,13 +284,6 @@ function meta(work: WorkRow) {
             font-style: italic;
             font-weight: 400;
         }
-    }
-
-    // rows that name the composer have three lines of text; the tile is as tall as they are
-    .row.no-year .tile {
-        width: 3.625rem;
-        height: 3.625rem;
-        font-size: 0.8rem;
     }
 
     .meta {

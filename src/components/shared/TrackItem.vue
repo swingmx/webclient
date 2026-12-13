@@ -19,6 +19,8 @@
             :class="{ current: isCurrent }"
             :style="workTint(tileSeed ?? '')"
             :index="movementNumber"
+            :current="isCurrent"
+            :playing="isCurrentPlaying"
             :is_fav="is_fav"
             :show-inline-fav-icon="false"
             @click.stop

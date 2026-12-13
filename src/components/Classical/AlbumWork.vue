@@ -23,6 +23,8 @@
                 class="work-tile numbered"
                 :style="workTint(work.workhash)"
                 :index="single ? movements[0].track : ''"
+                :current="single && isCurrent(movements[0])"
+                :playing="queue.playing"
                 :is_fav="work.is_favorite"
                 :show-inline-fav-icon="false"
                 @click.stop
@@ -66,6 +68,8 @@
             >
                 <TrackIndex
                     :index="movement.track"
+                    :current="isCurrent(movement)"
+                    :playing="queue.playing"
                     :is_fav="movement.is_favorite"
                     :show-inline-fav-icon="settings.showInlineFavIcon"
                     @click.stop

@@ -248,8 +248,6 @@ export interface WorkRow {
     added?: number
     recording_count?: number
     year?: number | null
-    // performer pages: others credited on the recording
-    with?: string[]
 }
 
 export interface ContinueItem {

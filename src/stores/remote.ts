@@ -163,7 +163,7 @@ function clearMediaSession() {
 const SILENCE = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA='
 const HANDLERS = ['onplay', 'oncanplay', 'onended', 'onerror', 'ontimeupdate'] as const
 
-function unlockAudio() {
+function unlockAudio(elsewhere: () => boolean) {
     const queue = useQueue()
     const settings = useSettings()
 
@@ -180,7 +180,7 @@ function unlockAudio() {
                 .play()
                 .then(
                     () => {
-                        if (!queue.playing) el.pause()
+                        if (!queue.playing || elsewhere()) el.pause()
                         return true
                     },
                     // a play interrupted by the gesture's own playback still counts as unlocked
@@ -578,7 +578,12 @@ export default defineStore('remote', () => {
 
     function renderPlayhead(p: Playhead) {
         playhead.value = p
-        if (isActive.value || !audioSource.playingSource.paused) return
+        if (isActive.value) return
+        const audio = audioSource.playingSource
+        if (!audio.paused) {
+            if (!p.playing || !elsewhere()) return
+            audio.pause()
+        }
 
         placeIndex()
         queue.setPlaying(p.playing)
@@ -696,11 +701,12 @@ export default defineStore('remote', () => {
     }
 
     async function activate(p: Playhead, play: boolean) {
-        activeEpoch++
+        const epoch = ++activeEpoch
         activeId.value = deviceId.value
         activeHostId.value = hostId.value
         reachable.value = true
         if (p.uid && !uids.includes(p.uid)) await catchUp(-1)
+        if (epoch !== activeEpoch) return
 
         local(() => {
             const index = uids.indexOf(p.uid ?? '')
@@ -761,7 +767,6 @@ export default defineStore('remote', () => {
                 devices.value = data
                 break
             case 'active':
-                activeEpoch++
                 activeId.value = data.active_device_id
                 activeHostId.value = data.active_host_id
                 reachable.value = data.active_reachable
@@ -893,7 +898,7 @@ export default defineStore('remote', () => {
         if (selectable.value || unlocking || !usable() || !settings.use_remote_control) return
         unlocking = true
 
-        const unlocked = unlockAudio()
+        const unlocked = unlockAudio(elsewhere)
         chain = chain
             .then(() => unlocked)
             .then(ok => {
@@ -984,7 +989,20 @@ export default defineStore('remote', () => {
     })
     document.addEventListener('seeked', report, true)
     // Heartbeats arrive every 5s; a stream that stays quiet longer is dead even if the browser hasn't noticed.
-    setInterval(() => es && Date.now() - heard > 15000 && lost(), 5000)
+    let ticked = Date.now()
+    setInterval(() => {
+        // A tick this late means the machine slept: go quiet until the server says who is playing.
+        const slept = Date.now() - ticked > 20000
+        ticked = Date.now()
+        if (!es) return
+        if (slept && !audioSource.playingSource.paused) {
+            local(() => {
+                queue.setPlaying(false)
+                audioSource.pausePlayingSource()
+            })
+        }
+        if (Date.now() - heard > 15000) slept && !document.hidden ? wake() : lost()
+    }, 5000)
     // A hidden or sleeping tab's timers are throttled, so the check above and the retries run late or
     // never. Coming back to the page reconnects right away instead.
     async function wake() {
