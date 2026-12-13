@@ -12,7 +12,8 @@
         <div v-if="help_text" class="song-duration help-text">
             {{ help_text }}
         </div>
-        <div class="options-icon circular" @click.stop="$emit('showMenu', $event)" @dblclick.stop="() => {}">
+        <div v-if="noMenu" class="options-space"></div>
+        <div v-else class="options-icon circular" @click.stop="$emit('showMenu', $event)" @dblclick.stop="() => {}">
             <OptionSvg />
         </div>
     </div>
@@ -30,6 +31,8 @@ defineProps<{
     highlightFavoriteTracks: boolean
     showFavIcon?: boolean
     help_text?: string
+    // leave the menu button's space empty
+    noMenu?: boolean
 }>()
 
 defineEmits<{
@@ -105,6 +108,11 @@ defineEmits<{
         @include allPhones {
             right: 2.5rem;
         }
+    }
+
+    .options-space {
+        width: 2rem;
+        flex-shrink: 0;
     }
 
     .options-icon {

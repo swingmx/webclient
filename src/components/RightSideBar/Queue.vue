@@ -144,7 +144,6 @@ const scrollerItems = computed(() => {
                 props: {
                     work,
                     albumhash: track.albumhash,
-                    count: run.length,
                     movement: single ? movement : undefined,
                     trackIndex: index,
                 },

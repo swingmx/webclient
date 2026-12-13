@@ -4,7 +4,6 @@
             <SearchWorkRow
                 v-if="track.classical"
                 :track="track"
-                :is-current="queue.currenttrackhash === track.trackhash"
                 @play-this="handlePlay(track)"
             />
             <TrackItem

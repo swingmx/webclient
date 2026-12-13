@@ -107,6 +107,7 @@ function showContextMenu(e: MouseEvent) {
         width: 3rem;
         aspect-ratio: 1;
         object-fit: cover;
+        object-position: top left;
     }
 
     .from-icon {

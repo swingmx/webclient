@@ -21,7 +21,6 @@
                     v-if="classical && song.classical"
                     :track="song"
                     :index="total ? total - index : index + 1"
-                    :is-current="queue.currenttrackhash === song.trackhash"
                     @playThis="playHandler(index)"
                 />
                 <SongItem

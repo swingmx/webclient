@@ -1,12 +1,18 @@
 <template>
-    <component
-        :is="work ? RouterLink : 'div'"
-        v-bind="work ? { to: link } : {}"
-        class="search-work-row rounded-sm"
-        :class="{ current: isCurrent, menu: menuOn, indexed }"
-        @click="!work && $emit('playThis')"
-        @contextmenu.prevent="showMenu"
+    <!-- a movement row plays the track -->
+    <TrackRow
+        v-if="track"
+        class="search-movement-row"
+        :track="track"
+        :index="index"
+        :image="track.image"
+        :hide_index="index === undefined"
+        @click="$emit('playThis')"
     >
+        <RowText :title="track.classical!.title" :sub="track.classical!.sub" />
+    </TrackRow>
+    <!-- a work row opens the work on its recording -->
+    <RouterLink v-else :to="link" class="search-work-row rounded-sm" :class="{ indexed }">
         <TrackIndex
             v-if="indexed"
             :index="index!"
@@ -15,18 +21,14 @@
             @click.stop
             @add-to-fav="toggleFav"
         />
-        <div v-if="track" class="thumb">
-            <img :src="paths.images.thumb.small + track.image" />
-            <PlayingIndicator :active="!!isCurrent" :playing="!!isCurrent && queue.playing" />
-        </div>
-        <div v-else class="tile" :style="composerTint(row.tint)">
-            <span>{{ row.mark }}</span>
+        <div class="tile" :style="composerTint(work!.tint)">
+            <span>{{ work!.mark }}</span>
         </div>
         <div class="text">
             <div class="title ellip">
-                {{ row.title }}<span v-if="row.nickname" class="nickname"> “{{ row.nickname }}”</span>
+                {{ work!.name }}<span v-if="work!.nickname || work!.subtitle" class="nickname"> “{{ work!.nickname || work!.subtitle }}”</span>
             </div>
-            <div class="sub ellip">{{ row.sub }}</div>
+            <div class="sub ellip">{{ [work!.catalogue, work!.composer].filter(Boolean).join(' · ') }}</div>
         </div>
         <div class="end">
             <div
@@ -37,42 +39,35 @@
             >
                 <HeartSvg :state="is_fav" :no_emit="true" />
             </div>
-            <div class="duration">{{ formatSeconds(row.duration ?? 0) }}</div>
-            <div v-if="track" class="options circular" @click.stop.prevent="showMenu" @dblclick.stop>
-                <MoreSvg />
-            </div>
-            <div v-else class="menu-space"></div>
+            <div class="duration">{{ formatSeconds(work!.duration ?? 0) }}</div>
+            <div class="menu-space"></div>
         </div>
-    </component>
+    </RouterLink>
 </template>
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 
-import { paths } from '@/config'
 import { favType } from '@/enums'
-import { showTrackContextMenu } from '@/helpers/contextMenuHandler'
 import favoriteHandler from '@/helpers/favoriteHandler'
 import { Track, WorkTile } from '@/interfaces'
 import { Routes } from '@/router'
 import { formatSeconds } from '@/utils'
 import { isSmall } from '@/stores/content-width'
-import useQueue from '@/stores/queue'
 import useSettings from '@/stores/settings'
 import composerTint from '@/utils/composerTint'
 
-import MoreSvg from '@/assets/icons/more.svg'
 import HeartSvg from '@/components/shared/HeartSvg.vue'
-import PlayingIndicator from '@/components/shared/SongItem/PlayingIndicator.vue'
+import RowText from '@/components/shared/SongItem/RowText.vue'
 import TrackIndex from '@/components/shared/SongItem/TrackIndex.vue'
+import TrackRow from '@/components/shared/TrackRow.vue'
 
 const props = defineProps<{
     // a work row opens the work on its recording
     work?: WorkTile
     // a movement row plays the track
     track?: Track
-    isCurrent?: boolean
     // the row's number in a numbered list, as on the favorites page
     index?: number | string
 }>()
@@ -82,13 +77,11 @@ defineEmits<{
 }>()
 
 const settings = useSettings()
-const queue = useQueue()
-const menuOn = ref(false)
 const indexed = computed(() => props.index !== undefined && !isSmall.value)
 
 const is_fav = ref(false)
 watch(
-    () => props.work?.is_favorite ?? props.track?.is_favorite,
+    () => props.work?.is_favorite,
     value => (is_fav.value = value ?? false),
     { immediate: true }
 )
@@ -100,47 +93,19 @@ const link = computed(() => ({
 }))
 
 /**
- * The tile and the two text lines of a work or a movement.
- */
-const row = computed(() => {
-    const work = props.work
-    if (work) {
-        return {
-            mark: work.mark,
-            tint: work.tint,
-            title: work.name,
-            nickname: work.nickname || work.subtitle,
-            sub: [work.catalogue, work.composer].filter(Boolean).join(' · '),
-            duration: work.duration,
-        }
-    }
-    const info = props.track!.classical!
-    return {
-        mark: '',
-        tint: null,
-        title: info.title,
-        nickname: null,
-        sub: info.sub,
-        duration: props.track!.duration,
-    }
-})
-
-/**
- * Favorite the work on this row's recording, or the movement's track.
+ * Favorite the work on this row's recording.
  */
 function toggleFav() {
     const work = props.work
-    const set = () => (is_fav.value = true)
-    const unset = () => (is_fav.value = false)
-    if (work) {
-        favoriteHandler(is_fav.value, favType.work, work.workhash, set, unset, work.albumhash ?? undefined)
-    } else if (props.track) {
-        favoriteHandler(is_fav.value, favType.track, props.track.trackhash, set, unset)
-    }
-}
-
-function showMenu(e: MouseEvent) {
-    if (props.track) showTrackContextMenu(e, props.track, menuOn)
+    if (!work) return
+    favoriteHandler(
+        is_fav.value,
+        favType.work,
+        work.workhash,
+        () => (is_fav.value = true),
+        () => (is_fav.value = false),
+        work.albumhash ?? undefined
+    )
 }
 </script>
 
@@ -156,8 +121,7 @@ function showMenu(e: MouseEvent) {
     cursor: pointer;
     user-select: none;
 
-    &:hover,
-    &.menu {
+    &:hover {
         background-color: $gray5;
 
         .fav {
@@ -198,26 +162,6 @@ function showMenu(e: MouseEvent) {
 
     }
 
-    .thumb {
-        position: relative;
-        width: 3rem;
-        height: 3rem;
-
-        img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            border-radius: 4px;
-        }
-
-        // centred on the artwork, as SongItem's
-        .now-playing-track-indicator {
-            position: absolute;
-            inset: 0;
-            margin: auto;
-        }
-    }
-
     .text {
         min-width: 0;
     }
@@ -232,10 +176,6 @@ function showMenu(e: MouseEvent) {
             font-style: italic;
             font-weight: 400;
         }
-    }
-
-    &.current .title {
-        color: $blue;
     }
 
     .sub {
@@ -287,26 +227,17 @@ function showMenu(e: MouseEvent) {
         }
     }
 
-    .menu-space,
-    .options {
+    .menu-space {
         width: 2rem;
         flex-shrink: 0;
     }
+}
 
-    .options {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        aspect-ratio: 1;
-        transition: background-color 0.2s ease-out;
+.search-movement-row {
+    cursor: pointer;
 
-        svg {
-            stroke: $gray1;
-        }
-
-        &:hover {
-            background-color: $gray3;
-        }
+    .main {
+        font-weight: 600;
     }
 }
 </style>

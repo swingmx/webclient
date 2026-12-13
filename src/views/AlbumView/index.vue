@@ -102,12 +102,12 @@ class workItem {
     props = {}
     component: typeof AlbumWork
 
-    constructor(work: ClassicalWork, index: number) {
+    constructor(work: ClassicalWork, index: number, ruled: boolean) {
         this.id = `work-${index}-${work.workhash}`
         this.props = {
             work,
             albumhash: album.info.albumhash,
-            first: index === 0,
+            ruled,
         }
         this.component = AlbumWork
     }
@@ -145,10 +145,29 @@ function getSongItems() {
     })
 }
 
+// works under a bar per disc, as getSongItems' tracks: a new bar where a work's first movement changes disc
 function getWorkItems() {
-    return album.works.map((work, index) => {
-        return new workItem(work, index)
+    const items: ScrollerItem[] = []
+    let last: number | undefined
+
+    album.works.forEach((work, index) => {
+        const disc = work.movements[0]?.disc
+        const starts = disc != null && disc !== last
+        if (starts) {
+            last = disc
+            items.push({
+                id: `disc-${disc}`,
+                component: AlbumDiscBar,
+                props: { album_disc: { is_album_disc_number: true, album_page_disc_number: disc } },
+            })
+        }
+        // a line where a work with movements begins or ends, but not under a disc's bar
+        const multi = work.movements.length > 1
+        const afterMulti = (album.works[index - 1]?.movements.length ?? 0) > 1
+        items.push(new workItem(work, index, !starts && (multi || afterMulti)))
     })
+
+    return items
 }
 
 function getStatsComponent(): ScrollerItem {
@@ -230,7 +249,7 @@ const scrollerItems = computed(() => {
         pageItems.push({
             id: 'album-footer',
             component: AlbumFooter,
-            props: { date: album.info.date, copyright: album.copyright, ruled: classical },
+            props: { date: album.info.date, copyright: album.copyright },
         })
     }
 

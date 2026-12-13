@@ -1,37 +1,30 @@
 <template>
-    <div class="classicalwork">
-        <div class="workmovements" :class="{ numbered }">
-            <div v-for="movement in work.movements" :key="movement.movement_title" class="workmovement">
-                <TrackItem
-                    :track="{
-                        ...movement,
-                        title: numbered ? (movement.movement_name ?? movement.movement_title) : movement.movement_title,
-                    }"
-                    :numbered="numbered"
-                    :tile-seed="work.workhash"
-                    :note="movement.arrangement"
-                    :is-queue-track="$route.name === Routes.nowPlaying"
-                    :is-classical-track="true"
-                    :is-current="queue.currenttrack?.trackhash === movement.trackhash"
-                    :is-current-playing="queue.currenttrack?.trackhash === movement.trackhash && queue.playing"
-                    @playThis="$emit('playThis', movement.trackhash)"
-                />
-            </div>
-        </div>
+    <div class="workmovements">
+        <TrackRow
+            v-for="(movement, i) in work.movements"
+            :key="movement.trackhash"
+            :track="movement"
+            :index="i + 1"
+            :image="movement.image"
+            @playThis="$emit('playThis', movement.trackhash)"
+        >
+            <RowText
+                :title="movement.movement_title"
+                :note="movement.arrangement"
+                @click="$emit('playThis', movement.trackhash)"
+            />
+        </TrackRow>
     </div>
 </template>
 
 <script setup lang="ts">
-import { Routes } from '@/router'
 import { ClassicalWork } from '@/interfaces'
-import TrackItem from '../shared/TrackItem.vue'
-import useQueueStore from '@/stores/queue'
 
-const queue = useQueueStore()
+import RowText from '@/components/shared/SongItem/RowText.vue'
+import TrackRow from '@/components/shared/TrackRow.vue'
 
 defineProps<{
     work: ClassicalWork
-    numbered?: boolean
 }>()
 
 defineEmits<{
@@ -41,30 +34,11 @@ defineEmits<{
 </script>
 
 <style lang="scss">
-.classicalwork {
-    display: flex;
-    flex-direction: column;
-}
-
-.workmovements.numbered {
-    gap: 0;
-}
-
 .workmovements {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
     padding: 0.25rem 1rem 0 0.5rem;
-}
 
-.workmovement {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-}
-
-.workmovementtitle {
-    font-size: 0.9rem;
-    font-weight: 600;
+    .row-text {
+        cursor: pointer;
+    }
 }
 </style>

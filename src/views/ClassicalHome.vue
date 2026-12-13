@@ -277,6 +277,7 @@ onMounted(async () => {
             width: 5rem;
             height: 5rem;
             object-fit: cover;
+            object-position: top left;
             border-radius: 0.55rem;
         }
 

@@ -4,7 +4,7 @@ import { RouteLocationRaw } from 'vue-router'
 import useQueue from '@/stores/queue'
 import { FromOptions } from '@/enums'
 import { paths } from '@/config'
-import { From } from '@/stores/queue/tracklist'
+import useTracklist, { From } from '@/stores/queue/tracklist'
 
 import AlbumSvg from '@/assets/icons/album.svg'
 import ArtistSvg from '@/assets/icons/artist.svg'
@@ -25,6 +25,11 @@ interface PlayingFrom {
     image?: string
 }
 
+// the image name a queued track of the album carries: it finds art kept in the album's folder
+function albumImage(albumhash: string) {
+    return useTracklist().tracklist.find(track => track.albumhash === albumhash)?.image || albumhash + '.webp'
+}
+
 export default (source: From): PlayingFrom => {
     switch (source.type) {
         case FromOptions.album:
@@ -37,7 +42,7 @@ export default (source: From): PlayingFrom => {
                         albumhash: source.albumhash,
                     },
                 },
-                image: paths.images.thumb.small + source.albumhash + '.webp',
+                image: paths.images.thumb.small + albumImage(source.albumhash),
             }
 
         case FromOptions.folder:
@@ -158,7 +163,7 @@ export default (source: From): PlayingFrom => {
                         albumhash: source.albumhash,
                     },
                 },
-                image: paths.images.thumb.small + source.albumhash + '.webp',
+                image: paths.images.thumb.small + albumImage(source.albumhash),
             }
 
         default:

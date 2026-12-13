@@ -7,16 +7,6 @@
             @contextmenu.prevent="movement && showMenu($event)"
         >
             <div class="info">
-                <div v-if="work.composer" class="composer ellip">
-                    <RouterLink
-                        v-if="work.composer_hash"
-                        :to="{ name: Routes.artist, params: { hash: work.composer_hash } }"
-                        @click.stop
-                    >
-                        {{ work.composer }}
-                    </RouterLink>
-                    <template v-else>{{ work.composer }}</template>
-                </div>
                 <div class="title ellip">
                     <RouterLink
                         :to="{
@@ -35,7 +25,17 @@
                         <PlaySvg /> {{ $t('Common.Play') }}
                     </span>
                 </div>
-                <div v-if="notes" class="notes ellip">{{ notes }}</div>
+                <div v-if="excerpt || work.composer || catalogue" class="notes ellip">
+                    {{ excerpt }}<template v-if="excerpt && (work.composer || catalogue)"> · </template>
+                    <RouterLink
+                        v-if="work.composer && work.composer_hash"
+                        :to="{ name: Routes.artist, params: { hash: work.composer_hash } }"
+                        @click.stop
+                        >{{ work.composer }}</RouterLink
+                    >
+                    <template v-else>{{ work.composer }}</template>
+                    <template v-if="work.composer && catalogue"> · </template>{{ catalogue }}
+                </div>
             </div>
             <button
                 v-if="movement"
@@ -53,7 +53,6 @@
 import { computed, ref } from 'vue'
 
 import { showTrackContextMenu } from '@/helpers/contextMenuHandler'
-import { useT } from '@/i18n'
 import { ClassicalMovement, QueueWork } from '@/interfaces'
 import { Routes } from '@/router'
 import useTracklist from '@/stores/queue/tracklist'
@@ -66,8 +65,6 @@ const props = defineProps<{
     work: QueueWork
     // the album the run's movements are from
     albumhash?: string
-    // queued movements of the work in this run
-    count: number
     // the run's only movement: the head plays it and holds its remove button
     movement?: ClassicalMovement
     trackIndex?: number
@@ -80,21 +77,16 @@ defineEmits<{
     (e: 'playThis'): void
 }>()
 
-const { t } = useT()
 const tracklist = useTracklist()
 const menuOn = ref(false)
 
-/**
- * The movement a single queued track holds when it is not the whole work,
- * the catalogue ids, and the movement count of a longer run.
- */
-const notes = computed(() => {
+// the second line: the movement a single queued track holds when it is not the whole work, then the
+// composer and the catalogue ids
+const excerpt = computed(() => {
     const title = props.movement?.movement_title?.trim()
-    const excerpt = title && !sameTitle(title, props.work.name) ? title : ''
-    const parts = [excerpt, ...props.work.catalogue_ids.map(id => id.name)]
-    if (props.count > 1) parts.push(t('Views.WorkView.MovementCount', { n: props.count }, props.count))
-    return parts.filter(Boolean).join(' · ')
+    return title && !sameTitle(title, props.work.name) ? title : ''
 })
+const catalogue = computed(() => props.work.catalogue_ids.map(id => id.name).join(' · '))
 
 function showMenu(e: MouseEvent) {
     if (props.movement) showTrackContextMenu(e, props.movement, menuOn)
@@ -134,13 +126,6 @@ function showMenu(e: MouseEvent) {
         gap: 3px;
     }
 
-    .composer {
-        font-size: 12px;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        color: $gray1;
-    }
-
     .title {
         font-size: 1.1rem;
         font-weight: 600;
@@ -174,7 +159,7 @@ function showMenu(e: MouseEvent) {
         opacity: 1;
     }
 
-    .composer a,
+    .notes a,
     .title a {
         color: inherit;
 

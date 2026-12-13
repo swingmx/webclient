@@ -68,7 +68,7 @@ const scrollerItems = computed(() => {
             ? {
                   id: index,
                   component: SearchWorkRow,
-                  props: { track, isCurrent: queue.currenttrackhash === track.trackhash },
+                  props: { track },
               }
             : {
                   id: index,

@@ -66,7 +66,7 @@ const scrollerItems = computed((): ScrollerItem[] => {
         {
             id: `work-${page.workhash}-${page.recording.albumhash}`,
             component: WorkItem,
-            props: { work, numbered: true },
+            props: { work },
         },
     ]
 
