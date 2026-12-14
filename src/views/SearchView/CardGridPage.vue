@@ -27,9 +27,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, nextTick, watch } from 'vue'
 
-import { maxAbumCards } from '@/stores/content-width'
+import { maxAbumCards, updateCardWidth } from '@/stores/content-width'
 
 import SearchSvg from '@/assets/icons/search.svg'
 import NoItems from '@/components/shared/NoItems.vue'
@@ -44,6 +44,15 @@ const props = defineProps<{
     showNoItemsComponent?: boolean
     moreItems?: boolean
 }>()
+
+watch(
+    () => props.items.length,
+    async () => {
+        await nextTick()
+        updateCardWidth()
+    },
+    { immediate: true }
+)
 
 const scrollerItems = computed(() => {
     let maxCards = maxAbumCards.value

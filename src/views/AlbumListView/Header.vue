@@ -3,7 +3,7 @@
     <GenericHeader>
       <template #name>{{ $t(name, total) }}</template>
       <template #description>
-        {{ $t('Views.Header.TotalAlbumAndArtists', { tot: total.toLocaleString(), what: $t(name, total) }) }}
+        {{ $t('Views.Header.TotalAlbumAndArtists', { tot: total.toLocaleString(), what: $t(name, total).toLowerCase() }) }}
       </template>
     </GenericHeader>
   </div>
