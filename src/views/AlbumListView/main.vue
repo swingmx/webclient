@@ -25,14 +25,13 @@
 </template>
 
 <script setup lang="ts">
-import { Routes } from "@/router";
 import { storeToRefs } from "pinia";
 import { computed } from "vue";
 import { onBeforeRouteUpdate, useRoute } from "vue-router";
 
 import { pageRestoring } from "@/composables/pageCache";
 import { maxAbumCards } from "@/stores/content-width";
-import { useAlbumList, useArtistList } from "@/stores/pages/itemlist";
+import { listFor } from "@/stores/pages/itemlist";
 
 import Fetcher from "@/components/ArtistView/AlbumsFetcher.vue";
 import CardRow from "@/components/shared/CardRow.vue";
@@ -41,8 +40,7 @@ import SortBanner from "@/components/CardListView/SortBanner.vue";
 
 const route = useRoute();
 // fixed at setup; a cached page must not follow the current route
-const isAlbumList = route.name == Routes.AlbumList;
-const store = isAlbumList ? useAlbumList() : useArtistList();
+const { store, type, name } = listFor(route.name);
 
 const { items: storeitems, total } = storeToRefs(store);
 
@@ -56,11 +54,13 @@ const scrollerItems = computed(() => {
         component: Header,
         props: {
           total: total.value,
+          name,
         },
       },
       {
         id: "sortbanner",
         component: SortBanner,
+        props: { store, type },
       },
     ]
   );
@@ -71,7 +71,7 @@ const scrollerItems = computed(() => {
       id: i,
       component: CardRow,
       props: {
-        type: isAlbumList ? "album" : "artist",
+        type,
         items: storeitems.value.slice(
           i * maxAbumCards.value,
           (i + 1) * maxAbumCards.value

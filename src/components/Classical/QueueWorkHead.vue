@@ -6,26 +6,15 @@
             @click="movement && $emit('playThis')"
             @contextmenu.prevent="movement && showMenu($event)"
         >
-            <div class="info">
-                <div class="title ellip">
-                    <RouterLink
-                        :to="{
-                            name: Routes.work,
-                            params: { token: work.workhash },
-                            query: albumhash ? { albumhash } : {},
-                        }"
-                        @click.stop
-                    >
-                        {{ work.name }}
-                    </RouterLink>
-                    <span v-if="work.nickname || work.subtitle" class="nickname"
-                        >“{{ work.nickname || work.subtitle }}”</span
-                    >
-                    <span v-if="!movement" class="play" @click.stop="$emit('playThis')">
-                        <PlaySvg /> {{ $t('Common.Play') }}
-                    </span>
-                </div>
-                <div v-if="excerpt || work.composer || catalogue" class="notes ellip">
+            <RowText
+                :title="work.name"
+                :nickname="work.nickname || work.subtitle"
+                :to="{ name: Routes.work, params: { token: work.workhash }, query: albumhash ? { albumhash } : {} }"
+            >
+                <span v-if="!movement" class="play" @click.stop="$emit('playThis')">
+                    <PlaySvg /> {{ $t('Common.Play') }}
+                </span>
+                <template v-if="excerpt || work.composer || catalogue" #sub>
                     {{ excerpt }}<template v-if="excerpt && (work.composer || catalogue)"> · </template>
                     <RouterLink
                         v-if="work.composer && work.composer_hash"
@@ -35,8 +24,8 @@
                     >
                     <template v-else>{{ work.composer }}</template>
                     <template v-if="work.composer && catalogue"> · </template>{{ catalogue }}
-                </div>
-            </div>
+                </template>
+            </RowText>
             <button
                 v-if="movement"
                 class="remove"
@@ -60,6 +49,7 @@ import sameTitle from '@/utils/sameTitle'
 
 import DelSvg from '@/assets/icons/plus.svg'
 import PlaySvg from '@/assets/icons/play.svg'
+import RowText from '@/components/shared/SongItem/RowText.vue'
 
 const props = defineProps<{
     work: QueueWork
@@ -119,23 +109,9 @@ function showMenu(e: MouseEvent) {
         }
     }
 
-    .info {
-        min-width: 0;
-        display: flex;
-        flex-direction: column;
-        gap: 3px;
-    }
-
-    .title {
+    .main {
         font-size: 1.1rem;
         font-weight: 600;
-
-        .nickname {
-            font-family: Georgia, 'Times New Roman', serif;
-            font-style: italic;
-            font-weight: 400;
-            margin-left: $smaller;
-        }
 
         .play {
             display: inline-flex;
@@ -155,22 +131,12 @@ function showMenu(e: MouseEvent) {
         }
     }
 
-    &:hover .title .play {
+    &:hover .main .play {
         opacity: 1;
     }
 
-    .notes a,
-    .title a {
-        color: inherit;
-
-        &:hover {
-            text-decoration: underline;
-        }
-    }
-
-    .notes {
+    .sub {
         font-size: 0.9rem;
-        color: $gray1;
     }
 
     .remove {

@@ -1,18 +1,20 @@
 <template>
     <div class="row-text">
         <div class="main ellip">
-            <RouterLink v-if="to" :to="to" @click.stop>{{ title }}</RouterLink>
-            <template v-else>{{ title }}</template>
-            <span v-if="nickname" class="nickname">“{{ nickname }}”</span>
+            <component :is="to ? RouterLink : 'span'" :to="to" @click="to && $event.stopPropagation()">
+                {{ title }}<span v-if="nickname" class="nickname">&nbsp;“{{ nickname }}”</span>
+            </component>
             <span v-if="note" class="note">{{ note }}</span>
             <slot />
         </div>
-        <div v-if="sub" class="sub ellip">{{ sub }}</div>
+        <div v-if="sub || $slots.sub" class="sub ellip">
+            <slot name="sub">{{ sub }}</slot>
+        </div>
     </div>
 </template>
 
 <script setup lang="ts">
-import { RouteLocationRaw } from 'vue-router'
+import { RouteLocationRaw, RouterLink } from 'vue-router'
 
 // A classical row's text for TrackRow: a main line, and a smaller one under it when there is one.
 defineProps<{
@@ -34,7 +36,7 @@ defineProps<{
     flex-direction: column;
     gap: 3px;
 
-    .main a {
+    a {
         color: inherit;
 
         &:hover {
@@ -47,7 +49,6 @@ defineProps<{
         font-family: Georgia, 'Times New Roman', serif;
         font-style: italic;
         font-weight: 400;
-        margin-left: $smaller;
     }
 
     .note {

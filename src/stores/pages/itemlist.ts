@@ -7,9 +7,9 @@ import useAxios from '@/requests/useAxios'
 import { router } from '@/router'
 
 /**
- * A paged library list loaded from `endpoint`.
+ * A paged library list loaded from `endpoint`, narrowed by the `filter` query.
  */
-const listState = (endpoint: () => string) => () => {
+const listState = (endpoint: () => string, filter = '') => () => {
     const total = ref(0)
 
     const items = ref(<Album[]>[])
@@ -55,7 +55,7 @@ const listState = (endpoint: () => string) => () => {
         const res = await useAxios({
             url:
                 endpoint() +
-                `?start=${start}&limit=${pageSize}&sortby=${sortby.value}&reverse=${reverse_string.value}`,
+                `?start=${start}&limit=${pageSize}&sortby=${sortby.value}&reverse=${reverse_string.value}${filter}`,
             method: 'GET',
         })
 
@@ -119,3 +119,32 @@ export const useArtistList = defineStore('artistlistpage', listState(() => paths
         afterRestore: afterRestore,
     },
 })
+
+export const useClassicalAlbumList = defineStore(
+    'classicalalbumlistpage',
+    listState(() => paths.api.getall.albums, '&classical=1'),
+    { persist: { afterRestore: afterRestore } }
+)
+
+// composers, in place of artists
+export const useComposerList = defineStore(
+    'composerlistpage',
+    listState(() => paths.api.getall.artists, '&classical=1'),
+    { persist: { afterRestore: afterRestore } }
+)
+
+/**
+ * The list a card list route shows: its store, its cards, and the name its header counts.
+ */
+export function listFor(routeName: unknown) {
+    switch (routeName) {
+        case 'AlbumListView':
+            return { store: useAlbumList(), type: 'album', name: 'Common.Album' }
+        case 'ClassicalAlbums':
+            return { store: useClassicalAlbumList(), type: 'album', name: 'Views.ClassicalHome.ClassicalAlbum' }
+        case 'ClassicalComposers':
+            return { store: useComposerList(), type: 'artist', name: 'Views.ClassicalHome.ClassicalComposer' }
+        default:
+            return { store: useArtistList(), type: 'artist', name: 'Common.Artist' }
+    }
+}

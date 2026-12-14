@@ -309,6 +309,7 @@
       "GoToAlbum": "앨범으로 이동",
       "GoToArtist": "아티스트로 이동",
       "GoToFolder": "폴더로 이동",
+      "GoToWork": "작품으로 이동",
       "OpenInFiles": "파일에서 열기"
     },
     "Utils": {
@@ -978,6 +979,8 @@
       "Listened": "{time} 감상",
       "ContinueListening": "이어서 듣기",
       "AlbumsTitle": "앨범",
+      "ClassicalAlbum": "클래식 앨범",
+      "ClassicalComposer": "클래식 작곡가",
       "RecentlyAdded": "최근 추가됨",
       "FavoriteWorks": "즐겨찾는 작품",
       "Composers": "작곡가",

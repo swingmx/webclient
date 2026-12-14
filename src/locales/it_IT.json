@@ -309,6 +309,7 @@
       "GoToAlbum": "Vai all'album",
       "GoToArtist": "Vai all'artista",
       "GoToFolder": "Vai alla cartella",
+      "GoToWork": "Vai all'opera",
       "OpenInFiles": "Apri in file"
     },
     "Utils": {
@@ -979,6 +980,8 @@
       "Listened": "{time} di ascolto",
       "ContinueListening": "Continua ad ascoltare",
       "AlbumsTitle": "Album",
+      "ClassicalAlbum": "Album di musica classica | Album di musica classica",
+      "ClassicalComposer": "Compositore classico | Compositori classici",
       "RecentlyAdded": "Aggiunti di recente",
       "FavoriteWorks": "Opere preferite",
       "Composers": "Compositori",

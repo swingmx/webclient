@@ -6,7 +6,7 @@ import useArtistStore from '@/stores/pages/artist'
 import useArtistDiscography from '@/stores/pages/artistDiscog'
 import useCollection from '@/stores/pages/collections'
 import useFolderStore from '@/stores/pages/folder'
-import { useAlbumList, useArtistList } from '@/stores/pages/itemlist'
+import { useAlbumList, useArtistList, useClassicalAlbumList, useComposerList } from '@/stores/pages/itemlist'
 import usePlaylistStore from '@/stores/pages/playlist'
 import usePlaylistListStore from '@/stores/pages/playlists'
 import useWorkStore from '@/stores/pages/work'
@@ -35,6 +35,8 @@ const STORE_LOADERS: [() => any, string[]][] = [
     [useFolderStore, ['fetchAll']],
     [useAlbumList, ['restart', 'clearStore']],
     [useArtistList, ['restart', 'clearStore']],
+    [useClassicalAlbumList, ['restart', 'clearStore']],
+    [useComposerList, ['restart', 'clearStore']],
     [usePlaylistStore, ['fetchAll']],
     [usePlaylistListStore, ['fetchAll', 'removePlaylist', 'savedMixesChanged']],
     [useWorkStore, ['fetchWork']],

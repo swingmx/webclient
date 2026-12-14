@@ -309,6 +309,7 @@
       "GoToAlbum": "前往专辑",
       "GoToArtist": "前往艺术家",
       "GoToFolder": "前往文件夹",
+      "GoToWork": "前往作品",
       "OpenInFiles": "在文件中打开"
     },
     "Utils": {
@@ -978,6 +979,8 @@
       "Listened": "已收听 {time}",
       "ContinueListening": "继续收听",
       "AlbumsTitle": "专辑",
+      "ClassicalAlbum": "古典专辑",
+      "ClassicalComposer": "古典作曲家",
       "RecentlyAdded": "最近添加",
       "FavoriteWorks": "收藏的作品",
       "Composers": "作曲家",

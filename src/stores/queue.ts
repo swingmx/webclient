@@ -71,8 +71,12 @@ export default defineStore('Queue', {
             if (remote.controls()) return remote.player(this.playing ? 'pause' : 'play')
             if (remote.routes() && !remote.isActive && !this.playing && remote.resume()) return
 
-            if (audioSource.playingSource.src === '') {
+            const track = this.currenttrack
+            const url = track && getUrl(track.filepath, track.trackhash, useSettings().use_legacy_streaming_endpoint)
+            if (!url || !audioSource.playingSource.src.endsWith(url)) {
+                const position = this.duration.current
                 this.play(this.currentindex)
+                if (position > 0) audioSource.playingSource.currentTime = position
                 return
             }
 

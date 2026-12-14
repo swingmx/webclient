@@ -363,6 +363,7 @@
       "GoToAlbum": "Go to Album",
       "GoToArtist": "Go to Artist",
       "GoToFolder": "Go to Folder",
+      "GoToWork": "Go to Work",
       "OpenInFiles": "Open in files"
     },
     "Utils": {
@@ -971,6 +972,8 @@
       "Listened": "{time} listened",
       "ContinueListening": "Continue listening",
       "AlbumsTitle": "Albums",
+      "ClassicalAlbum": "Classical Album | Classical Albums",
+      "ClassicalComposer": "Classical Composer | Classical Composers",
       "RecentlyAdded": "Recently added",
       "FavoriteWorks": "Favorite works",
       "Composers": "Composers",

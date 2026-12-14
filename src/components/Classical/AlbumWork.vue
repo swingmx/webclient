@@ -9,7 +9,22 @@
             :image="movements[0].image"
             @click="$emit('playThis', movements[0].trackhash)"
         >
-            <RowText :title="work.name" :nickname="nickname" :sub="notes" :to="workLink" />
+            <RowText :title="work.name" :nickname="nickname">
+                <template v-if="under.length" #sub>
+                    <template v-for="(part, i) in under" :key="i">
+                        <template v-if="i"> · </template>
+                        <RouterLink v-if="part.to" :to="part.to" @click.stop>{{ part.text }}</RouterLink>
+                        <template v-else>{{ part.text }}</template>
+                    </template>
+                </template>
+            </RowText>
+            <!-- a second column, as a normal track's artists: hidden with them on small screens -->
+            <template v-if="catalogue" #columns>
+                <div class="song-artists work-links ellip" @click.stop>
+                    <RouterLink v-if="workLink" :to="workLink">{{ catalogue }}</RouterLink>
+                    <template v-else>{{ catalogue }}</template>
+                </div>
+            </template>
         </TrackRow>
         <template v-else>
             <TrackRow
@@ -44,6 +59,7 @@ import { computed } from 'vue'
 
 import { ClassicalWork } from '@/interfaces'
 import { Routes } from '@/router'
+import { isSmall } from '@/stores/content-width'
 
 import PlaySvg from '@/assets/icons/play.svg'
 import RowText from '@/components/shared/SongItem/RowText.vue'
@@ -72,14 +88,23 @@ const workLink = computed(() =>
         : undefined
 )
 
-// as the queue's work head: the movement a single track holds, the composer, the catalogue ids
+const catalogue = computed(() => props.work.catalogue_ids.map(id => id.name).join(' · '))
+
+// under a single-track work's title: the movement it holds, the arrangement, the composer,
+// and the catalogue ids where they have no column of their own
+const under = computed(() => {
+    const { excerpt, composer, composer_hash, arrangement } = props.work
+    return [
+        { text: excerpt },
+        { text: arrangement },
+        { text: composer, to: composer_hash ? { name: Routes.artist, params: { hash: composer_hash } } : undefined },
+        { text: isSmall.value ? catalogue.value : '' },
+    ].filter(part => part.text)
+})
+
+// a work header's line
 const notes = computed(() =>
-    [
-        single.value ? props.work.excerpt : '',
-        props.work.composer,
-        ...props.work.catalogue_ids.map(id => id.name),
-        props.work.arrangement,
-    ]
+    [single.value ? props.work.excerpt : '', props.work.composer, catalogue.value, props.work.arrangement]
         .filter(Boolean)
         .join(' · ')
 )
@@ -133,6 +158,23 @@ const notes = computed(() =>
 
             .song-duration {
                 color: $gray1;
+            }
+        }
+    }
+
+    .work-links {
+        font-size: 0.9rem;
+        font-weight: 400;
+        color: $gray1;
+        cursor: default;
+        // against the duration
+        justify-self: end;
+
+        a {
+            color: inherit;
+
+            &:hover {
+                text-decoration: underline;
             }
         }
     }

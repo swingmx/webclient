@@ -1,5 +1,5 @@
 import { paths } from '@/config'
-import { Album, Artist, ClassicalHomePage, ClassicalWork, ClassicalWorkPage, WorkRow } from '@/interfaces'
+import { ClassicalHomePage, ClassicalWork, ClassicalWorkPage, WorkRow } from '@/interfaces'
 import useAxios from './useAxios'
 
 export async function getWork(token: string, albumhash?: string) {
@@ -31,14 +31,6 @@ export function getClassicalHome(cardLimit: number) {
 export function getClassicalWorks(query: Record<string, string>) {
     const params = new URLSearchParams(query).toString()
     return getClassical<{ title: string | null; works: WorkRow[] }>(`/works${params ? `?${params}` : ''}`)
-}
-
-export function getClassicalAlbums() {
-    return getClassical<Album[]>('/albums')
-}
-
-export function getClassicalComposers() {
-    return getClassical<Artist[]>('/composers')
 }
 
 /**

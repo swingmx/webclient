@@ -4,6 +4,7 @@ import { router as Router, Routes } from '@/router'
 
 import { Option } from '@/interfaces'
 import { openInFiles } from '@/requests/folders'
+import { getQueueWorks } from '@/requests/classical'
 import { addTracksToPlaylist, removeTracks } from '@/requests/playlists'
 
 import { AddToQueueIcon, AlbumIcon, ArtistIcon, DeleteIcon, FolderIcon, PlayNextIcon, PlusIcon } from '@/icons'
@@ -154,6 +155,24 @@ export default async (track: Track): Promise<Option[]> => {
         icon: AlbumIcon,
     }
 
+    // a classical track's work: asked of the server when no open page or queue knows it
+    const workhash =
+        track.is_classical && useSettingsStore().classical_on && route.name !== Routes.work
+            ? findWork()?.[0].workhash || (await getQueueWorks([track.trackhash]))[0]?.workhash
+            : undefined
+
+    const go_to_work: Option = {
+        label: t('Menus.Track.GoToWork'),
+        action: () => {
+            Router.push({
+                name: Routes.work,
+                params: { token: workhash },
+                query: track.albumhash ? { albumhash: track.albumhash } : {},
+            })
+        },
+        icon: AlbumIcon,
+    }
+
     // const del_track: Option = {
     //   label: t('Menus.Track.DeleteTrack'),
     //   action: () => console.log("Delete Track"),
@@ -177,13 +196,23 @@ export default async (track: Track): Promise<Option[]> => {
             critical: true,
         }
 
+    // no link to the page the track is listed on
+    const trim = (path?: string) => (path ?? '').replace(/\/+$/, '')
+    const onAlbum = route.name === Routes.album && route.params.albumhash === track.albumhash
+    const onFolder = route.name === Routes.folder && trim(route.params.path as string) === trim(track.folder)
+    const onArtist =
+        (route.name === Routes.artist || route.name === Routes.artistTracks) &&
+        track_artists.length === 1 &&
+        route.params.hash === track_artists[0].artisthash
+
     const options: Option[] = [
         play_next,
         add_to_q,
         add_to_playlist,
-        go_to_album,
-        go_to_folder,
-        go_to_artist,
+        ...(workhash ? [go_to_work] : []),
+        ...(onAlbum ? [] : [go_to_album]),
+        ...(onFolder ? [] : [go_to_folder]),
+        ...(onArtist ? [] : [go_to_artist]),
         ...(useSettingsStore().in_docker ? [] : [open_in_explorer]),
         get_find_on_social('track', `${track.title} ${track.artists[0].name}`),
         // del_track,
