@@ -30,7 +30,7 @@
 
 <script setup lang="ts">
 import { createPopper, Instance, Modifier, Placement, Rect } from '@popperjs/core'
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 
 import { contextChildrenShowMode } from '@/enums'
 import { ExpandIcon } from '@/icons'
@@ -77,14 +77,28 @@ function handleMouseLeave() {
     hideChildren()
 }
 
-async function getChildren() {
-    if (!props.option.children) return
-    const childs = await props.option.children()
+let loading: Promise<void> | undefined
 
-    if (childs) {
+async function getChildren() {
+    const option = props.option
+    if (!option.children) return
+    const childs = await option.children()
+
+    // the item may have been handed another menu's option meanwhile
+    if (childs && props.option === option) {
         children.value = childs
     }
 }
+
+// loaded as the menu opens, so the list is there by the time the pointer arrives
+watch(
+    () => props.option,
+    () => {
+        children.value = false
+        loading = getChildren()
+    },
+    { immediate: true }
+)
 
 async function showChildren() {
     if (childrenShown.value) {
@@ -92,10 +106,7 @@ async function showChildren() {
         return
     }
 
-    if (props.option.children) {
-        await getChildren()
-        // return;
-    }
+    await loading
 
     const offsetModifier: Modifier<
         'offset',

@@ -2,7 +2,7 @@ import modal from '@/stores/modal'
 import useArtist from '@/stores/pages/artist'
 
 import { SearchIcon } from '@/icons'
-import { Album, Collection, Option, Playlist } from '@/interfaces'
+import { Album, CollectionRef, Option, Playlist } from '@/interfaces'
 import { getAllCollections } from '@/requests/collections'
 import { getAllPlaylists } from '@/requests/playlists'
 import { useT } from '@/i18n'
@@ -46,7 +46,8 @@ type action = (playlist: Playlist) => void
  */
 export async function getAddToPlaylistOptions(addToPlaylist: action, new_playlist_modal_props: any = {}) {
     const new_playlist = get_new_playlist_option(new_playlist_modal_props)
-    const { playlists: p } = await getAllPlaylists(true)
+    // loaded as the menu opens: quietly, or every menu would show the spinner
+    const { playlists: p } = await getAllPlaylists(true, true)
 
     let items = [new_playlist]
 
@@ -75,7 +76,7 @@ export async function getAddToPlaylistOptions(addToPlaylist: action, new_playlis
  * @returns A list of options to be used in a context menu
  */
 export async function getAddToCollectionOptions(
-    addToCollection: (collection: Collection) => void,
+    addToCollection: (collection: CollectionRef) => void,
     new_page_modal_props: any = {}
 ) {
     const new_page = get_new_collection_option(new_page_modal_props)

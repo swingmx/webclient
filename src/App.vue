@@ -187,10 +187,10 @@ onMounted(async () => {
         path = splits[1]
     }
 
-    // INFO: If we are stuck on the onboarding page at this point,
-    // redirect to the home page
+    // INFO: If we are still on the onboarding page at this point, go to the home page.
+    // That is also the case right after onboarding finishes, so carry on and load the user.
     if (path === '/onboarding') {
-        return router.push({
+        router.push({
             name: Routes.Home,
         })
     }

@@ -9,7 +9,7 @@ import { addOrRemoveItemFromCollection } from '@/requests/collections'
 import { addAlbumToPlaylist } from '@/requests/playlists'
 
 import { AddToQueueIcon, DeleteIcon, PlayNextIcon, PlusIcon } from '@/icons'
-import { Album, ClassicalWork, Collection, Option, Playlist, Track } from '@/interfaces'
+import { Album, ClassicalWork, CollectionRef, Option, Playlist, Track } from '@/interfaces'
 import { get_find_on_social, getAddToCollectionOptions, getAddToPlaylistOptions, grouped } from './utils'
 import { useT } from '@/i18n'
 
@@ -73,7 +73,7 @@ export default async (album?: Album) => {
         icon: PlusIcon,
     }
 
-    const addToPageAction = (page: Collection) => {
+    const addToPageAction = (page: CollectionRef) => {
         addOrRemoveItemFromCollection(page.id, album, 'album', 'add')
     }
 

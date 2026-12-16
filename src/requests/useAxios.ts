@@ -18,7 +18,9 @@ export default async (args: FetchProps, withCredentials: boolean = true) => {
         'ngrok-skip-browser-warning': 'stupid-SOAB!',
     }
 
-    const { startLoading, stopLoading } = useLoaderStore()
+    const loader = useLoaderStore()
+    const startLoading = () => args.quiet || loader.startLoading()
+    const stopLoading = () => args.quiet || loader.stopLoading()
     startLoading()
 
     try {

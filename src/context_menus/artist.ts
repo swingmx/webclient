@@ -13,7 +13,7 @@ import { addOrRemoveItemFromCollection } from '@/requests/collections'
 import { addArtistToPlaylist } from '@/requests/playlists'
 
 import { AddToQueueIcon, DeleteIcon, MergeIcon, PlayNextIcon, PlusIcon } from '@/icons'
-import { Artist, Collection, Option, Playlist } from '@/interfaces'
+import { Artist, CollectionRef, Option, Playlist } from '@/interfaces'
 import { getAddToCollectionOptions, getAddToPlaylistOptions, get_find_on_social, grouped, separator } from './utils'
 import { useT } from '@/i18n'
 
@@ -57,7 +57,7 @@ export default async (artisthash: string, artistname: string) => {
         icon: PlusIcon,
     }
 
-    const addToCollectionAction = (collection: Collection) => {
+    const addToCollectionAction = (collection: CollectionRef) => {
         addOrRemoveItemFromCollection(
             collection.id,
             {

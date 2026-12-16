@@ -509,6 +509,8 @@ export interface Collection {
     }
 }
 
+export type CollectionRef = Omit<Collection, 'items'>
+
 export interface CollectionCard {
     id: number
     name: string
@@ -603,6 +605,8 @@ export interface FetchProps {
     props?: {}
     method?: 'GET' | 'POST' | 'PUT' | 'DELETE'
     headers?: {}
+    // a request the user did not ask for: no spinner at the cursor
+    quiet?: boolean
 }
 
 export interface FuseResult {

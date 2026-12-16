@@ -1,5 +1,5 @@
 import { paths } from '@/config'
-import { Album, Artist, Collection, Mix, Playlist, Track } from '@/interfaces'
+import { Album, Artist, Collection, CollectionRef, Mix, Playlist, Track } from '@/interfaces'
 import { Notification, NotifType } from '@/stores/notification'
 import useAxios from './useAxios'
 import { useT } from '@/i18n'
@@ -10,14 +10,16 @@ const { t } = useT();
 
 const { base: baseCollectionUrl } = paths.api.collections
 
+// the light list names each collection, without its items; it is loaded as a menu opens, so quietly
 export async function getAllCollections() {
     const { data, status } = await useAxios({
-        url: baseCollectionUrl,
+        url: baseCollectionUrl + '?light=true',
         method: 'GET',
+        quiet: true,
     })
 
     if (status == 200) {
-        return data as Collection[]
+        return data as CollectionRef[]
     }
 
     return []

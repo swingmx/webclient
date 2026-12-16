@@ -41,10 +41,14 @@ export async function createNewPlaylist(playlist_name: string) {
  * Fetches all playlists from the server.
  * @returns {Promise<Playlist[]>} A promise that resolves to an array of playlists.
  */
-export async function getAllPlaylists(no_images = false): Promise<{ playlists: Playlist[]; savedMixes: number }> {
+export async function getAllPlaylists(
+    light = false,
+    quiet = false
+): Promise<{ playlists: Playlist[]; savedMixes: number }> {
     const { data, error } = await useAxios({
-        url: basePlaylistUrl + (no_images ? '?no_images=true' : ''),
+        url: basePlaylistUrl + (light ? '?light=true' : ''),
         method: 'GET',
+        quiet,
     })
 
     if (error) console.error(error)
