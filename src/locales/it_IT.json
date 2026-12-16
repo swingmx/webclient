@@ -97,7 +97,7 @@
     "Autodetect": "autorileva",
     "Backup": "Backup",
     "Bitrate": "Bitrate",
-    "BuiltBy": "creato da @cwilvx ↗",
+    "BuiltBy": "creato da {'@'}cwilvx ↗",
     "Change": "Cambia",
     "Compilations": "Raccolta | Raccolte",
     "Configure": "Configura",
@@ -689,7 +689,7 @@
       "Sponsorship": "Sponsor",
       "Status": "Stato",
       "Subscription": "Abbonamento",
-      "ThanksCustName": "Ciao @{cust}! Hai accesso a Swing Music Premium.",
+      "ThanksCustName": "Ciao {'@'}{cust}! Hai accesso a Swing Music Premium.",
       "ThanksWithHearts": "Grazie per il tuo supporto. ❤️❤️",
       "Tier": "Livello",
       "ViewPricing": "Mostra prezzi"
