@@ -165,6 +165,9 @@ export const paths = {
             },
             get licenseDevice() {
                 return this.base + '/license/device'
+            },
+            get licenseGithubLogin() {
+                return this.base + '/license/github/login'
             }
         },
         files: '/file',

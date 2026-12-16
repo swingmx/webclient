@@ -102,12 +102,13 @@ class workItem {
     props = {}
     component: typeof AlbumWork
 
-    constructor(work: ClassicalWork, index: number, ruled: boolean) {
+    constructor(work: ClassicalWork, index: number, ruled: boolean, ruledBelow: boolean) {
         this.id = `work-${index}-${work.workhash}`
         this.props = {
             work,
             albumhash: album.info.albumhash,
             ruled,
+            ruledBelow,
         }
         this.component = AlbumWork
     }
@@ -164,7 +165,10 @@ function getWorkItems() {
         // a line where a work with movements begins or ends, but not under a disc's bar
         const multi = work.movements.length > 1
         const afterMulti = (album.works[index - 1]?.movements.length ?? 0) > 1
-        items.push(new workItem(work, index, !starts && (multi || afterMulti)))
+        // and a line under a disc's last work, closing it before the next bar
+        const nextDisc = album.works[index + 1]?.movements[0]?.disc
+        const endsDisc = nextDisc != null && nextDisc !== last
+        items.push(new workItem(work, index, !starts && (multi || afterMulti), endsDisc))
     })
 
     return items

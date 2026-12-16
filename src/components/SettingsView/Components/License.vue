@@ -218,9 +218,6 @@ import { useT } from '@/i18n'
 
 TimeAgo.addLocale(en)
 
-let clientId = 'Ov23li5bsrEqMmqdT10i'
-let redirectUri = 'https://cloud.swingmx.com/auth/github/callback'
-
 const { t } = useT()
 const error = ref<string | null>(null)
 const loading = ref(false)
@@ -310,14 +307,6 @@ async function getLicenseInfo(checkSponsor: boolean = false) {
         method: 'GET',
     })
 
-    if (response.data.redirect_url) {
-        redirectUri = response.data.redirect_url
-    }
-
-    if (response.data.client_id) {
-        clientId = response.data.client_id
-    }
-
     if (response.status === 200) {
         settings.updateLicenseInfo(response.data)
         return
@@ -390,17 +379,27 @@ async function loginWithGitHub() {
         })
     }
 
-    const publicKey = settings.public_key
-    const githubUrl = `https://github.com/login/oauth/authorize`
+    // INFO: Opened before the request, else the browser blocks it as a popup
+    const tab = window.open('', '_blank')
 
-    const queryParams = new URLSearchParams({
-        client_id: clientId,
-        redirect_uri: redirectUri,
-        state: `${publicKey}:${settings.device_id}:${settings.device_name}`,
+    // INFO: The server signs the login request, so the link can only be made for this server
+    const response = await useAxios({
+        url: paths.api.settings.licenseGithubLogin,
+        method: 'POST',
     })
 
-    const url = `${githubUrl}?${queryParams.toString()}`
-    window.open(url, '_blank')
+    if (response.status !== 200 || !response.data.url) {
+        tab?.close()
+        error.value = response.data?.error || t('Settings.License.UnknownError')
+        return
+    }
+
+    error.value = null
+    if (tab) {
+        tab.location.href = response.data.url
+    } else {
+        window.location.href = response.data.url
+    }
 
     loginWithGitHubText.value = t('Settings.License.RefreshStatus')
 }

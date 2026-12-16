@@ -29,7 +29,9 @@ defineEmits<{
     grid-template-columns: 1fr max-content;
     align-items: center;
     padding-left: 1rem;
-    margin-top: $small;
+    // padding, not margin: the virtual list measures this box, and a margin falls outside it
+    padding-top: $small;
+    box-sizing: content-box;
     height: $song-item-height;
 
     .disc_number {

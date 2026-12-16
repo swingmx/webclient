@@ -1,5 +1,5 @@
 <template>
-    <div class="album-work" :class="{ ruled }">
+    <div class="album-work" :class="{ ruled, 'ruled-below': ruledBelow }">
         <!-- a single-track work is one row, named as the work -->
         <TrackRow
             v-if="single"
@@ -70,6 +70,8 @@ const props = defineProps<{
     albumhash: string
     // a line above: this work or the one before has movements
     ruled?: boolean
+    // a line below: the next row is a disc's bar
+    ruledBelow?: boolean
 }>()
 
 defineEmits<{
@@ -112,10 +114,28 @@ const notes = computed(() =>
 
 <style lang="scss">
 .album-work {
+    // padding, not margin, above the line: the virtual list measures this box,
+    // and a margin falls outside it, so the next row would sit that much too high
     &.ruled {
-        border-top: solid 1px $gray5;
-        margin-top: 0.5rem;
         padding-top: 0.5rem;
+
+        &::before {
+            content: '';
+            display: block;
+            border-top: solid 1px $gray5;
+            margin-bottom: 0.5rem;
+        }
+    }
+
+    &.ruled-below {
+        padding-bottom: 0.5rem;
+
+        &::after {
+            content: '';
+            display: block;
+            border-top: solid 1px $gray5;
+            margin-top: 0.5rem;
+        }
     }
 
     .songlist-item {
