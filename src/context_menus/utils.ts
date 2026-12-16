@@ -13,6 +13,11 @@ export const separator: Option = {
     type: 'separator',
 }
 
+// groups of options with a line between them; an empty group leaves no line
+export function grouped(...groups: Option[][]): Option[] {
+    return groups.filter(group => group.length).flatMap((group, i) => (i ? [separator, ...group] : group))
+}
+
 export function get_new_playlist_option(new_playlist_modal_props: any = {}): Option {
     return {
         label: t('Menus.Utils.NewPlaylist'),

@@ -1,5 +1,6 @@
 import { useT } from "@/i18n";
 import { Option } from "../interfaces";
+import { grouped } from "./utils";
 
 const { t } = useT();
 
@@ -27,5 +28,5 @@ export default async () => {
   };
 
 
-  return [playNext, addToQueue, deletePlaylist];
+  return grouped([playNext, addToQueue], [deletePlaylist]);
 };

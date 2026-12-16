@@ -10,7 +10,7 @@ import { addAlbumToPlaylist } from '@/requests/playlists'
 
 import { AddToQueueIcon, DeleteIcon, PlayNextIcon, PlusIcon } from '@/icons'
 import { Album, ClassicalWork, Collection, Option, Playlist, Track } from '@/interfaces'
-import { get_find_on_social, getAddToCollectionOptions, getAddToPlaylistOptions } from './utils'
+import { get_find_on_social, getAddToCollectionOptions, getAddToPlaylistOptions, grouped } from './utils'
 import { useT } from '@/i18n'
 
 const { t } = useT();
@@ -106,11 +106,9 @@ export default async (album?: Album) => {
         icon: DeleteIcon,
     }
 
-    return [
-        play_next,
-        add_to_queue,
-        add_to_playlist,
-        ...[router.currentRoute.value.name === Routes.Page ? remove_from_page : add_to_page],
-        get_find_on_social('album', '', album),
-    ]
+    return grouped(
+        [play_next, add_to_queue],
+        [add_to_playlist, router.currentRoute.value.name === Routes.Page ? remove_from_page : add_to_page],
+        [get_find_on_social('album', '', album)]
+    )
 }

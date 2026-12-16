@@ -9,8 +9,8 @@
     }"
   >
     <ContextItem
-      v-for="option in context.options"
-      :key="option.label"
+      v-for="(option, index) in context.options"
+      :key="option.label || index"
       class="context-item"
       :class="[{ critical: option.critical }, option.type]"
       :option="option"
@@ -84,6 +84,12 @@ context.$subscribe((mutation, state) => {
     margin-left: -$medium;
     width: calc(100% + $medium * 2);
     pointer-events: none;
+  }
+
+  // between the menu's own groups: edge to edge, and closer than a submenu's
+  > .separator {
+    margin: $smaller 0 $smaller (-$small);
+    width: calc(100% + #{$small} * 2);
   }
 
   .critical {

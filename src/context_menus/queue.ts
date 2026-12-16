@@ -4,7 +4,7 @@ import useTracklist, { From } from "@/stores/queue/tracklist";
 
 import { FromOptions } from "@/enums";
 import { Option, Playlist } from "@/interfaces";
-import { getAddToPlaylistOptions } from "./utils";
+import { getAddToPlaylistOptions, grouped } from "./utils";
 import { addTracksToPlaylist } from "@/requests/playlists";
 import { DeleteIcon, PlaylistIcon, PlusIcon } from "@/icons";
 import { useT } from "@/i18n";
@@ -61,5 +61,5 @@ export default async () => {
     icon: PlusIcon,
   };
 
-  return [clearQueue, addToPlaylist];
+  return grouped([clearQueue], [addToPlaylist]);
 };

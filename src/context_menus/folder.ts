@@ -7,7 +7,7 @@ import useModal from "@/stores/modal";
 import useTracklist from "@/stores/queue/tracklist";
 
 import { addFolderToPlaylist } from "@/requests/playlists";
-import { getAddToPlaylistOptions } from "./utils";
+import { getAddToPlaylistOptions, grouped } from "./utils";
 import { useT } from "@/i18n";
 
 const { t } = useT();
@@ -58,5 +58,5 @@ export default async (path: string) => {
     icon: icons.PlusIcon,
   };
 
-  return [play_next, add_to_queue, add_to_playlist];
+  return grouped([play_next, add_to_queue], [add_to_playlist]);
 };

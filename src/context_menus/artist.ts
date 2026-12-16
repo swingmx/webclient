@@ -14,7 +14,7 @@ import { addArtistToPlaylist } from '@/requests/playlists'
 
 import { AddToQueueIcon, DeleteIcon, MergeIcon, PlayNextIcon, PlusIcon } from '@/icons'
 import { Artist, Collection, Option, Playlist } from '@/interfaces'
-import { getAddToCollectionOptions, getAddToPlaylistOptions, get_find_on_social, separator } from './utils'
+import { getAddToCollectionOptions, getAddToPlaylistOptions, get_find_on_social, grouped, separator } from './utils'
 import { useT } from '@/i18n'
 
 const { t } = useT()
@@ -134,12 +134,9 @@ export default async (artisthash: string, artistname: string) => {
     const is_collective = collectives().some(c => c.hash === artisthash)
     const admin_options = is_collective ? [] : [add_to_collective, merge_into]
 
-    return [
-        play_next,
-        add_to_queue,
-        add_to_playlist,
-        ...[router.currentRoute.value.name === Routes.Page ? remove_from_collection : add_to_page],
-        ...(useAuth().is_admin ? admin_options : []),
-        get_find_on_social('artist'),
-    ]
+    return grouped(
+        [play_next, add_to_queue],
+        [add_to_playlist, router.currentRoute.value.name === Routes.Page ? remove_from_collection : add_to_page],
+        [...(useAuth().is_admin ? admin_options : []), get_find_on_social('artist')]
+    )
 }

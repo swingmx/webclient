@@ -14,7 +14,7 @@ import useWorkStore from '@/stores/pages/work'
 import useQueueStore from '@/stores/queue'
 import useSettingsStore from '@/stores/settings'
 import useTracklist from '@/stores/queue/tracklist'
-import { getAddToPlaylistOptions, get_find_on_social } from './utils'
+import { getAddToPlaylistOptions, get_find_on_social, grouped } from './utils'
 import { useT } from '@/i18n'
 
 const { t } = useT();
@@ -205,18 +205,21 @@ export default async (track: Track): Promise<Option[]> => {
         track_artists.length === 1 &&
         route.params.hash === track_artists[0].artisthash
 
-    const options: Option[] = [
-        play_next,
-        add_to_q,
-        add_to_playlist,
-        ...(workhash ? [go_to_work] : []),
-        ...(onAlbum ? [] : [go_to_album]),
-        ...(onFolder ? [] : [go_to_folder]),
-        ...(onArtist ? [] : [go_to_artist]),
-        ...(useSettingsStore().in_docker ? [] : [open_in_explorer]),
-        get_find_on_social('track', `${track.title} ${track.artists[0].name}`),
-        // del_track,
-    ]
+    const options: Option[] = grouped(
+        [play_next, add_to_q],
+        [add_to_playlist],
+        [
+            ...(workhash ? [go_to_work] : []),
+            ...(onAlbum ? [] : [go_to_album]),
+            ...(onFolder ? [] : [go_to_folder]),
+            ...(onArtist ? [] : [go_to_artist]),
+        ],
+        [
+            ...(useSettingsStore().in_docker ? [] : [open_in_explorer]),
+            get_find_on_social('track', `${track.title} ${track.artists[0].name}`),
+            // del_track,
+        ]
+    )
 
     if (route.name === Routes.playlist && on_playlist) {
         options.splice(0, 0, getRemoveFromPlaylistOption())
