@@ -208,7 +208,7 @@ export default defineStore('settings', {
 
             this.volume = clamp(new_value)
             usePlayer().setVolume(this.volume_gain)
-            if (remote.isActive) remote.setVolume(this.volume)
+            if (remote.isActive) remote.setVolume(this.volume, true)
         },
         toggleMute() {
             this.mute = !this.mute

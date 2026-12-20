@@ -11,6 +11,7 @@ import useQueue from './queue'
 import useTracklist, { From } from './queue/tracklist'
 import useSettings from './settings'
 import { SourceInfo, fromSource, getSource } from './tracker'
+import { volumeToGain } from '@/utils/audio/volume'
 
 interface Playhead {
     uid: string | null
@@ -501,10 +502,11 @@ export default defineStore('remote', () => {
 
 
     let volumeTimer: ReturnType<typeof setTimeout> | undefined
-    function setVolume(value: number) {
+    // `own`: this tab's volume, not a change to the device it controls. The server drops it once playback has moved on.
+    function setVolume(value: number, own = false) {
         volume.value = value
         clearTimeout(volumeTimer)
-        volumeTimer = setTimeout(() => player('volume', { value }), 150)
+        volumeTimer = setTimeout(() => player('volume', { value, ...(own && { own }) }), 150)
     }
 
 
@@ -517,7 +519,7 @@ export default defineStore('remote', () => {
         }
         volume.value = state.volume
         // the active device sets the volume; a stale one from the last device isn't applied here
-        if (isActive.value && state.volume !== settings.volume) setVolume(settings.volume)
+        if (isActive.value && state.volume !== settings.volume) ownVolume()
         idleSeconds = state.idle_seconds ?? 0
 
         if (state.version > 0 && state.version >= version.value) renderQueue({ ...state.queue, version: state.version })
@@ -603,11 +605,16 @@ export default defineStore('remote', () => {
         return Math.min(at, queue.currenttrack.duration || at)
     }
 
+    // A controller moves what is playing now. This tab's own volume (`settings.volume`) is never written from outside.
     function applyVolume(value: number) {
         volume.value = value
-        if (!isActive.value) return
-        settings.volume = value
+        if (isActive.value) usePlayer().setVolume(volumeToGain(value))
+    }
+
+    // back to this tab's own volume, and tell the others
+    function ownVolume() {
         usePlayer().setVolume(settings.volume_gain)
+        setVolume(settings.volume, true)
     }
 
 
@@ -625,6 +632,8 @@ export default defineStore('remote', () => {
                 position_ms: Math.round((audio.currentTime || 0) * 1000),
                 play: queue.playing && !audio.paused,
                 take: true,
+                // taking the session brings this tab's volume with it
+                volume: settings.volume,
                 shuffled: tracklist.shuffled,
                 ...(played_at ? { played_at } : {}),
             },
@@ -813,7 +822,6 @@ export default defineStore('remote', () => {
                 activeHostId.value = hostId.value
                 reachable.value = true
             }
-            player('volume', { value: settings.volume })
             version.value = state.version
             uids.length = 0
             push(playedAt ? playedAt + skew : undefined)
@@ -985,7 +993,7 @@ export default defineStore('remote', () => {
     watch(isActive, (now, was) => {
         if (was && !now && connected.value) becomeController()
         // playback moved here: this tab plays at its own volume and tells the others
-        if (now && !was) setVolume(settings.volume)
+        if (now && !was) ownVolume()
     })
     document.addEventListener('seeked', report, true)
     // Heartbeats arrive every 5s; a stream that stays quiet longer is dead even if the browser hasn't noticed.

@@ -34,6 +34,7 @@ const mocks = vi.hoisted(() => {
         post: vi.fn(async (_url: string, _body: { ops: any[] }) => ({ data: {} })),
         tracklist,
         queue,
+        setVolume: vi.fn(),
         audioSource: {
             playingSource: element(),
             standbySource: element(),
@@ -41,7 +42,7 @@ const mocks = vi.hoisted(() => {
             pausePlayingSource: vi.fn(),
         },
         get: vi.fn(async (): Promise<any> => ({ status: 204 })),
-        settings: { repeat: 'none', remote_control_enabled: false, use_remote_control: false },
+        settings: { repeat: 'none', volume: 0.6, remote_control_enabled: false, use_remote_control: false },
     }
 })
 
@@ -49,7 +50,7 @@ vi.mock('axios', () => ({ default: { post: mocks.post, get: mocks.get } }))
 vi.mock('@/config', () => ({ getBaseUrl: () => '', paths: { api: { remote: '/remote' } } }))
 vi.mock('./colors', () => ({ default: () => ({}) }))
 vi.mock('./lyrics', () => ({ default: () => ({}) }))
-vi.mock('./player', () => ({ audioSource: mocks.audioSource, getUrl: () => '', usePlayer: () => ({ clearNextAudio() {} }) }))
+vi.mock('./player', () => ({ audioSource: mocks.audioSource, getUrl: () => '', usePlayer: () => ({ clearNextAudio() {}, setVolume: mocks.setVolume }) }))
 vi.mock('./queue', () => ({ default: () => mocks.queue }))
 vi.mock('./queue/tracklist', () => ({ default: () => mocks.tracklist }))
 vi.mock('./settings', () => ({ default: () => mocks.settings }))
@@ -90,6 +91,8 @@ describe('a new queue shuffled before it reaches the server', () => {
         expect(ops[0].trackhashes).toEqual(['c', 'a', 'b'])
         expect(ops[0].shuffled).toBe(true)
         expect(ops[0].uids).toHaveLength(3)
+        // the take carries this tab's own volume, so no separate report can land on another device
+        expect(ops[0].volume).toBe(0.6)
     })
 })
 
@@ -250,6 +253,18 @@ describe('coming back to a page whose stream died while it was away', () => {
         await vi.advanceTimersByTimeAsync(0)
 
         expect(mocks.audioSource.playPlayingSource).not.toHaveBeenCalled()
+    })
+
+    it('keeps its own volume when a volume arrives while it plays', async () => {
+        await open(phone(false))
+        message('activate', { playhead: { uid: null, position_ms: 0, playing: false, at: 2 }, play: false })
+        await vi.advanceTimersByTimeAsync(0)
+        expect(useRemote().isActive).toBe(true)
+
+        message('volume', { value: 0.1 })
+
+        expect(mocks.settings.volume).toBe(0.6)
+        expect(useRemote().volume).toBe(0.1)
     })
 
     it('waits while the page is still hidden', async () => {

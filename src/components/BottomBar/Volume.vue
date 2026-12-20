@@ -39,8 +39,8 @@ import { clamp } from '@/utils/audio/volume'
 const settings = useSettingsStore()
 const rc = useRemote()
 
-// while controlling another device the slider is that device's volume
-const shown = computed(() => (rc.elsewhere() ? rc.volume : settings.volume))
+// the slider is the playing device's volume: another device's, or this tab's as a controller last moved it
+const shown = computed(() => (rc.elsewhere() || rc.isActive ? rc.volume : settings.volume))
 // a slider position, not an amplitude — the taper is applied in `settings.volume_gain`
 const volume_percent = computed(() => Math.round(shown.value * 100))
 
