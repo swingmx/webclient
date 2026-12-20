@@ -5,6 +5,7 @@ const mocks = vi.hoisted(() => ({
     audio: { src: '', paused: true, currentTime: 0 },
     playCurrent: vi.fn(),
     playPlayingSource: vi.fn(),
+    pausePlayingSource: vi.fn(),
 }))
 
 vi.mock('@/helpers/mediaNotification', () => ({ default: () => {} }))
@@ -19,8 +20,13 @@ vi.mock('./queue/tracklist', () => ({
     default: () => ({ tracklist: [{ trackhash: 'old' }, { trackhash: 'new' }] }),
 }))
 vi.mock('@/stores/player', () => ({
-    audioSource: { playingSource: mocks.audio, playPlayingSource: mocks.playPlayingSource, pausePlayingSource() {} },
+    audioSource: {
+        playingSource: mocks.audio,
+        playPlayingSource: mocks.playPlayingSource,
+        pausePlayingSource: mocks.pausePlayingSource,
+    },
     getUrl: (_: string, hash: string) => `/file/${hash}`,
+    isLoaded: (audio: { src: string }, url: string) => audio.src === new URL(url, 'http://host').href,
     usePlayer: () => ({ playCurrent: mocks.playCurrent }),
 }))
 
@@ -31,6 +37,7 @@ describe('pressing play with another track still loaded', () => {
         setActivePinia(createPinia())
         mocks.playCurrent.mockClear()
         mocks.playPlayingSource.mockClear()
+        mocks.pausePlayingSource.mockClear()
         Object.assign(mocks.audio, { src: 'http://host/file/old', paused: true, currentTime: 30 })
     })
 
@@ -54,5 +61,17 @@ describe('pressing play with another track still loaded', () => {
 
         expect(mocks.playCurrent).not.toHaveBeenCalled()
         expect(mocks.playPlayingSource).toHaveBeenCalled()
+    })
+
+    it('pauses playing audio even when the loaded url does not match', () => {
+        const queue = useQueue()
+        queue.playing = true
+        Object.assign(mocks.audio, { src: 'http://host/file/other', paused: false })
+
+        queue.playPause()
+
+        expect(mocks.pausePlayingSource).toHaveBeenCalled()
+        expect(mocks.playCurrent).not.toHaveBeenCalled()
+        expect(queue.playing).toBe(false)
     })
 })

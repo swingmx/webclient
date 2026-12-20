@@ -138,6 +138,10 @@ export function getUrl(filepath: string, trackhash: string, use_legacy: boolean)
     return getBaseUrl() + url
 }
 
+export function isLoaded(audio: HTMLAudioElement, url: string) {
+    return audio.src === new URL(url, location.href).href
+}
+
 const audioSource = new AudioSource()
 let audio = audioSource.playingSource
 const buffering = ref(true)

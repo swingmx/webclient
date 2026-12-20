@@ -6,7 +6,7 @@ import { ClassicalWork, QueueItem, Track } from '@/interfaces'
 import { isFavorite } from '@/requests/favorite'
 import useInterface from './interface'
 
-import { audioSource, getUrl, usePlayer } from '@/stores/player'
+import { audioSource, getUrl, isLoaded, usePlayer } from '@/stores/player'
 import useLyrics from './lyrics'
 import { NotifType, useToast } from './notification'
 import useTracklist from './queue/tracklist'
@@ -71,9 +71,15 @@ export default defineStore('Queue', {
             if (remote.controls()) return remote.player(this.playing ? 'pause' : 'play')
             if (remote.routes() && !remote.isActive && !this.playing && remote.resume()) return
 
+            if (this.playing && !audioSource.playingSource.paused) {
+                audioSource.pausePlayingSource()
+                this.playing = false
+                return
+            }
+
             const track = this.currenttrack
             const url = track && getUrl(track.filepath, track.trackhash, useSettings().use_legacy_streaming_endpoint)
-            if (!url || !audioSource.playingSource.src.endsWith(url)) {
+            if (!url || !isLoaded(audioSource.playingSource, url)) {
                 const position = this.duration.current
                 this.play(this.currentindex)
                 if (position > 0) audioSource.playingSource.currentTime = position

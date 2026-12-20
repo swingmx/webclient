@@ -6,7 +6,7 @@ import { getBaseUrl, paths } from '@/config'
 import { Track } from '@/interfaces'
 import useColors from './colors'
 import useLyrics from './lyrics'
-import { audioSource, getUrl, usePlayer } from './player'
+import { audioSource, getUrl, isLoaded, usePlayer } from './player'
 import useQueue from './queue'
 import useTracklist, { From } from './queue/tracklist'
 import useSettings from './settings'
@@ -725,7 +725,7 @@ export default defineStore('remote', () => {
             const url = getUrl(track.filepath, track.trackhash, settings.use_legacy_streaming_endpoint)
             queue.setCurrentIndex(index)
 
-            if (audioSource.playingSource.src.endsWith(url)) {
+            if (isLoaded(audioSource.playingSource, url)) {
                 const audio = audioSource.playingSource
                 if (Math.abs(audio.currentTime - p.position_ms / 1000) > 1) audio.currentTime = p.position_ms / 1000
                 queue.setPlaying(play)
