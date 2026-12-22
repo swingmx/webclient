@@ -18,7 +18,8 @@
                 </template>
             </div>
             <div class="name">{{ page.name }}</div>
-            <div v-if="summary" class="summary">{{ summary }}</div>
+            <!-- a performer's kicker already says what they play -->
+            <div v-if="summary && page.type === 'composer'" class="summary">{{ summary }}</div>
             <div class="buttons">
                 <PlayBtnRect bg_color="#fff" @click="$emit('play', false)" />
                 <!-- says what it shuffles: whole works, not their movements -->
