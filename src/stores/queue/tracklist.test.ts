@@ -208,6 +208,7 @@ describe('removeByIndex', () => {
         expect(hashes(store.tracklist)).toEqual(['a', 'c'])
         expect(mocks.queue.currentindex).toBe(1)
         expect(playedHash).toBe('c')
+        expect(mocks.player.clearNextAudio).not.toHaveBeenCalled()
     })
 
     it('shifts currentindex down when removing an earlier track', () => {
