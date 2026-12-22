@@ -4,9 +4,26 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { Track } from '@/interfaces'
 
 const mocks = vi.hoisted(() => ({
-    queue: { currentindex: 0, nextindex: 1, setCurrentIndex: vi.fn() },
+    queue: {
+        currentindex: 0,
+        nextindex: 1,
+        playing: false,
+        setCurrentIndex: vi.fn(),
+        play: vi.fn(),
+        playNext: vi.fn(),
+        moveForward: vi.fn(),
+    },
     player: { clearNextAudio: vi.fn() },
-    remote: { routing: false, routes: () => mocks.remote.routing, newList: vi.fn(), reordered: vi.fn() },
+    remote: {
+        routing: false,
+        controlling: false,
+        routes: () => mocks.remote.routing,
+        controls: () => mocks.remote.controlling,
+        newList: vi.fn(),
+        reordered: vi.fn(),
+        cleared: vi.fn(),
+        removed: vi.fn(),
+    },
 }))
 
 vi.mock('@/stores/queue', () => ({ default: () => mocks.queue }))
@@ -97,5 +114,110 @@ describe('toggleShuffle', () => {
 
         expect(mocks.player.clearNextAudio).toHaveBeenCalled()
         expect(mocks.remote.reordered).toHaveBeenCalledWith(before)
+    })
+})
+
+describe('clearList', () => {
+    let store: ReturnType<typeof useTracklist>
+
+    beforeEach(() => {
+        setActivePinia(createPinia())
+        vi.clearAllMocks()
+        mocks.remote.routing = false
+        mocks.remote.controlling = false
+        mocks.queue.setCurrentIndex.mockImplementation((i: number) => (mocks.queue.currentindex = i))
+        store = useTracklist()
+        store.tracklist = ['a', 'b', 'c'].map(h => track(h))
+    })
+
+    it('resets shuffle state and baseOrder before notifying remote', () => {
+        store.toggleShuffle(0)
+        expect(store.shuffled).toBe(true)
+        expect(store.baseOrder.length).toBe(3)
+
+        let shuffledAtRemoteCleared: boolean | null = null
+        mocks.remote.routing = true
+        mocks.remote.cleared.mockImplementation(() => {
+            shuffledAtRemoteCleared = store.shuffled
+        })
+
+        store.clearList()
+
+        expect(store.tracklist).toEqual([])
+        expect(store.shuffled).toBe(false)
+        expect(store.baseOrder).toEqual([])
+        expect(shuffledAtRemoteCleared).toBe(false)
+    })
+})
+
+describe('removeByIndex', () => {
+    let store: ReturnType<typeof useTracklist>
+
+    beforeEach(() => {
+        setActivePinia(createPinia())
+        vi.clearAllMocks()
+        mocks.remote.routing = false
+        mocks.remote.controlling = false
+        mocks.queue.currentindex = 0
+        mocks.queue.nextindex = 1
+        mocks.queue.playing = false
+        mocks.queue.setCurrentIndex.mockImplementation((i: number) => (mocks.queue.currentindex = i))
+        mocks.queue.play.mockImplementation((i: number) => (mocks.queue.currentindex = i))
+        mocks.queue.playNext.mockImplementation(() => (mocks.queue.currentindex = mocks.queue.nextindex))
+        mocks.queue.moveForward.mockImplementation(() => (mocks.queue.currentindex = mocks.queue.nextindex))
+        store = useTracklist()
+        store.tracklist = ['a', 'b', 'c'].map(h => track(h))
+    })
+
+    it('wraps currentindex to 0 when removing the currently playing last track', () => {
+        mocks.queue.currentindex = 2
+        mocks.queue.nextindex = 0
+        mocks.queue.playing = true
+
+        store.removeByIndex(2)
+
+        expect(hashes(store.tracklist)).toEqual(['a', 'b'])
+        expect(mocks.queue.currentindex).toBe(0)
+        expect(mocks.queue.play).toHaveBeenCalledWith(0)
+    })
+
+    it('wraps currentindex to 0 when removing the paused last track', () => {
+        mocks.queue.currentindex = 2
+        mocks.queue.nextindex = 0
+        mocks.queue.playing = false
+
+        store.removeByIndex(2)
+
+        expect(hashes(store.tracklist)).toEqual(['a', 'b'])
+        expect(mocks.queue.currentindex).toBe(0)
+        expect(mocks.player.clearNextAudio).toHaveBeenCalled()
+    })
+
+    it('plays the shifted next track even when repeat-one sets nextindex === currentindex', () => {
+        mocks.queue.currentindex = 1
+        mocks.queue.nextindex = 1
+        mocks.queue.playing = true
+        let playedHash: string | undefined
+        mocks.queue.play.mockImplementation((i: number) => {
+            mocks.queue.currentindex = i
+            playedHash = store.tracklist[i]?.trackhash
+        })
+
+        store.removeByIndex(1)
+
+        expect(hashes(store.tracklist)).toEqual(['a', 'c'])
+        expect(mocks.queue.currentindex).toBe(1)
+        expect(playedHash).toBe('c')
+    })
+
+    it('shifts currentindex down when removing an earlier track', () => {
+        mocks.queue.currentindex = 2
+        mocks.queue.nextindex = 0
+
+        store.removeByIndex(0)
+
+        expect(hashes(store.tracklist)).toEqual(['b', 'c'])
+        expect(mocks.queue.currentindex).toBe(1)
+        expect(mocks.player.clearNextAudio).toHaveBeenCalled()
     })
 })
