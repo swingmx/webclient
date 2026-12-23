@@ -316,6 +316,8 @@ export default defineStore('tracklist', {
             this.tracklist = []
             this.worklist = {}
             this.from = {} as From
+            this.shuffled = false
+            this.baseOrder = []
             if (remote.routes()) remote.cleared()
         },
         /**
@@ -350,31 +352,35 @@ export default defineStore('tracklist', {
             const remote = useRemote()
             const controls = remote.controls()
 
-            const { currentindex, nextindex, playing, playNext, moveForward, setCurrentIndex } = useQueue()
+            const { currentindex, nextindex, playing, play, setCurrentIndex } = useQueue()
             const player = usePlayer()
 
             if (this.tracklist.length == 1) {
                 return this.clearList()
             }
 
-            if (index == currentindex && !controls) {
-                if (playing) {
-                    playNext()
-                } else {
-                    moveForward()
+            const wasNext = index === nextindex
+            this.tracklist.splice(index, 1)
+
+            if (index == currentindex) {
+                const next = index < this.tracklist.length ? index : 0
+                if (!controls) {
+                    if (playing) {
+                        play(next)
+                    } else {
+                        setCurrentIndex(next)
+                        player.clearNextAudio()
+                    }
+                } else if (next !== currentindex) {
+                    setCurrentIndex(next)
                 }
-
-                setCurrentIndex(index)
-            }
-
-            if (index < currentindex) {
+            } else if (index < currentindex) {
                 setCurrentIndex(currentindex - 1)
             }
 
-            this.tracklist.splice(index, 1)
             if (remote.routes()) remote.removed(index)
 
-            if (index == nextindex && !controls) {
+            if (wasNext && index !== currentindex && !controls) {
                 player.clearNextAudio()
             }
         },
