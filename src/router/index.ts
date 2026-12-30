@@ -33,6 +33,7 @@ const MixView = () => import('@/views/MixView.vue')
 const MixListView = () => import('@/views/MixListView.vue')
 const Collection = () => import('@/views/Collections/Collection.vue')
 const Onboarding = () => import('@/views/Onboarding.vue')
+const RecentItemsView = () => import('@/views/RecentItems.vue')
 
 const folder = {
     path: '/folder/:path',
@@ -156,6 +157,13 @@ const artistDiscography = {
     name: 'ArtistDiscographyView',
     meta: { keepAlive: true, stores: ['artistDiscography'] },
     component: ArtistDiscographyView,
+}
+
+const recentItems = {
+    path: '/recents/:kind(added|played)',
+    name: 'RecentItemsView',
+    meta: { keepAlive: true, stores: [] },
+    component: RecentItemsView,
 }
 
 const artistSimilar = {
@@ -317,6 +325,7 @@ const routes = [
     artistView,
     artistDiscography,
     artistSimilar,
+    recentItems,
     settings,
     search,
     notFound,

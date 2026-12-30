@@ -252,6 +252,10 @@
     },
     "Title": "홈",
     "ViewHistory": "기록 보기",
+    "RecentsAddedDesc": "라이브러리에 최근 추가된 음악",
+    "RecentsPlayedDesc": "최근에 들은 음악",
+    "RecentsAddedTitle": "최근 추가됨",
+    "RecentsPlayedTitle": "최근 재생됨",
     "title": "홈"
   },
   "ImageLoader": {

@@ -2,21 +2,14 @@ import { paths } from '@/config'
 import useAxios from './useAxios'
 import { Track } from '@/interfaces'
 
-export async function getRecents(path: string, limit: number) {
+export async function getRecents(kind: 'added' | 'played', start: number, limit: number) {
+    const path = kind === 'added' ? paths.api.home.recentlyAdded : paths.api.home.recentlyPlayed
     const { data } = await useAxios({
-        url: path + '?limit=' + limit,
+        url: `${path}?start=${start}&limit=${limit}`,
         method: 'GET',
     })
 
-    return data
-}
-
-export async function getRecentlyAdded(limit: number) {
-    return getRecents(paths.api.home.recentlyAdded, limit)
-}
-
-export async function getRecentlyPlayed(limit: number) {
-    return getRecents(paths.api.home.recentlyPlayed, limit)
+    return data as { items: { type: string; item: any }[]; total: number }
 }
 
 export async function getHomePageData(limit: number) {

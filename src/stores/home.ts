@@ -19,12 +19,12 @@ export default defineStore('homepage', () => {
     })
 
     const routes = {
-        recently_played: '/playlist/recentlyplayed',
+        recently_played: '/recents/played',
         artist_mixes: '/mixes/artist',
         custom_mixes: '/mixes/track',
         // top_streamed_weekly_artists: '',
         // top_streamed_monthly_artists: '/featured-mixes',
-        recently_added: '/playlist/recentlyadded',
+        recently_added: '/recents/added',
     }
 
     const seeAllTexts = {

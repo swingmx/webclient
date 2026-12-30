@@ -230,6 +230,10 @@
   },
   "HomeView": {
     "ViewHistory": "VEDI CRONOLOGIA",
+    "RecentsAddedDesc": "L'ultima musica aggiunta alla tua libreria",
+    "RecentsPlayedDesc": "Quello che hai ascoltato di recente",
+    "RecentsAddedTitle": "Aggiunti di recente",
+    "RecentsPlayedTitle": "Ascoltati di recente",
     "Browse": {
       "BrowseList": {
         "Albums": "Album",

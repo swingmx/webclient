@@ -1,6 +1,6 @@
 <template>
-    <div class="cardscroller">
-        <div class="rinfo">
+    <div class="cardscroller" :class="{ grid }">
+        <div v-if="!grid" class="rinfo">
             <div class="rtitle">
                 <b>
                     <RouterLink :to="route || ''">
@@ -25,7 +25,7 @@
         <div class="recentitems">
             <component
                 :is="getComponent(i.type)"
-                v-for="(i, index) in itemlist.slice(0, maxAbumCards)"
+                v-for="(i, index) in grid ? itemlist : itemlist.slice(0, maxAbumCards)"
                 :key="i"
                 class="hlistitem"
                 v-bind="getProps(i)"
@@ -64,6 +64,8 @@ const props = defineProps<{
     child_props?: any
     route?: string
     seeAllText?: string
+    // every item, wrapped into rows, with no heading
+    grid?: boolean
 }>()
 
 defineEmits<{
@@ -188,6 +190,11 @@ function getProps(item: { type: string; item?: any; with_helptext?: boolean }) {
         @include mediumPhones {
             grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
         }
+    }
+
+    &.grid .recentitems {
+        grid-auto-rows: auto;
+        row-gap: 2rem;
     }
 
     .p-card {

@@ -280,6 +280,10 @@
   },
   "HomeView": {
     "ViewHistory": "VIEW HISTORY",
+    "RecentsAddedDesc": "The latest music added to your library",
+    "RecentsPlayedDesc": "What you've been listening to lately",
+    "RecentsAddedTitle": "Recently added",
+    "RecentsPlayedTitle": "Recently played",
     "Browse": {
       "BrowseList": {
         "Albums": "Albums",

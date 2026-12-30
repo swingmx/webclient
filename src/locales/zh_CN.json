@@ -252,6 +252,10 @@
     },
     "Title": "主页",
     "ViewHistory": "查看历史",
+    "RecentsAddedDesc": "最近添加到你的媒体库的音乐",
+    "RecentsPlayedDesc": "你最近听过的音乐",
+    "RecentsAddedTitle": "最近添加",
+    "RecentsPlayedTitle": "最近播放",
     "title": "主页"
   },
   "ImageLoader": {
