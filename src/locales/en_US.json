@@ -790,6 +790,39 @@
       "UpdateFailed": "Failed to update",
       "Updated": "Updated"
     },
+    "LinkServer": {
+      "AccessRevoked": "Access revoked",
+      "Code": "Link code",
+      "Copied": "Copied",
+      "Copy": "Copy",
+      "CopyHelp": "Copy to link server",
+      "Desc": "Paste the code from your other server to link it here",
+      "Errors": {
+        "already_paired": "That server is already linked",
+        "invalid_code": "Invalid code",
+        "invalid_url": "That address is not valid",
+        "not_a_server": "No Swing Music server answered at that address",
+        "self": "That is this server",
+        "too_many_servers": "You can link up to 10 servers",
+        "unlicensed": "The other server needs Swing Music premium",
+        "unreachable": "Can't reach that server"
+      },
+      "LastSync": "synced {date}",
+      "Name": "Name",
+      "NeedsPremium": "Linking servers needs Swing Music premium on this server.",
+      "Never": "never",
+      "NoLicense": "No license on that server",
+      "Revoke": "Revoke",
+      "RevokeConfirm": "Stop {name} from using this server's library?",
+      "Save": "Save",
+      "SyncNow": "Sync now",
+      "SyncStarted": "Sync started",
+      "Title": "Link server",
+      "TrackCount": "{count} track | {count} tracks",
+      "Unavailable": "Unavailable",
+      "Unlink": "Unlink",
+      "UnlinkConfirm": "Unlink {name}? Its music leaves this library."
+    },
     "Pairing": {
       "Title": "Pair device"
     },

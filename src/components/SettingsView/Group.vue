@@ -93,6 +93,7 @@
                 <Accounts v-if="setting.type === SettingType.accounts" />
                 <About v-if="setting.type === SettingType.about" />
                 <Pairing v-if="setting.type === SettingType.pairing" />
+                <LinkServer v-if="setting.type === SettingType.link_server" />
                 <DropDown
                     v-if="setting.type === SettingType.streaming_quality"
                     :items="(setting.options ?? [] as any)"
@@ -135,6 +136,7 @@ import About from './About.vue'
 import BackupRestore from './Components/BackupRestore.vue'
 import SecretInput from './Components/SecretInput.vue'
 import License from './Components/License.vue'
+import LinkServer from './Components/LinkServer.vue'
 
 defineProps<{
     group: SettingGroup

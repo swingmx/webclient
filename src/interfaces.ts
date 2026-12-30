@@ -48,6 +48,8 @@ export interface Track extends AlbumDisc {
     color?: string
     blurhash?: string
     is_classical: boolean
+    // the linked server this track is on; 0 or missing when it is on this one
+    peer?: number
 }
 
 export interface Folder {

@@ -1,5 +1,5 @@
 import useSettings from '../../stores/settings'
-import { volumeRampGain } from './volume'
+import { clamp } from './volume'
 
 // how often the ramp updates the gain, in milliseconds
 const STEP_MS = 25
@@ -7,8 +7,15 @@ const STEP_MS = 25
 // fades already running, keyed by element, so a new fade can cancel the old one
 const running = new WeakMap<HTMLAudioElement, number>()
 
-// fades an audio element in or out over the given duration, interpolated over slider
-// positions rather than raw amplitude so that the ramp is even to the ear
+// the share of the volume a track gets at a point in a crossfade. equal-power: the outgoing
+// and incoming tracks add up to a steady loudness, each about 3 dB down halfway. a ramp along
+// the volume slider's decibel scale dropped the outgoing track out of hearing in the first third
+export function crossfadeShare(progress: number, fade_out: boolean) {
+    const angle = (clamp(progress) * Math.PI) / 2
+    return fade_out ? Math.cos(angle) : Math.sin(angle)
+}
+
+// fades an audio element in or out over the given duration
 export function crossFade({
     audio,
     duration = 1000,
@@ -34,9 +41,8 @@ export function crossFade({
     const tick = () => {
         const progress = (performance.now() - started_at) / duration
 
-        // read the position live so grabbing the slider mid-fade still works
-        const [from, to] = fade_out ? [settings.volume, 0] : [0, settings.volume]
-        audio.volume = volumeRampGain(from, to, progress)
+        // read the volume live so grabbing the slider mid-fade still works
+        audio.volume = clamp(settings.volume_gain * crossfadeShare(progress, fade_out))
 
         if (progress >= 1) endCrossfade()
     }

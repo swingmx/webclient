@@ -40,6 +40,8 @@ const list_root_dirs: Setting = {
     action: () => triggerScan(true),
 }
 
+const link_server = <Setting>{ type: SettingType.link_server }
+
 const show_playlists_in_folders: Setting = {
     title: t("Settings.General.RootDirs.ShowPlaylistInFolders.Title"),
     desc: t("Settings.General.RootDirs.ShowPlaylistInFolders.Description"),
@@ -73,6 +75,7 @@ const show_playlists_in_folders: Setting = {
 export default [
     change_root_dirs,
     list_root_dirs,
+    link_server,
     classical_enabled,
     show_playlists_in_folders,
     // useWatchdog, enable_scans, periodicScanInterval

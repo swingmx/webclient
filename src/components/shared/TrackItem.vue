@@ -5,7 +5,7 @@
             {
                 currentInQueue: isCurrent,
             },
-            { contexton: context_on },
+            { contexton: context_on, unavailable: peers.unavailable(track) },
         ]"
         @click.prevent.stop="playThis"
         @dblclick.prevent.stop="() => emit('playThis')"
@@ -43,6 +43,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref, watch } from 'vue'
 
+import usePeers from '@/stores/peers'
 import useTracklist from '@/stores/queue/tracklist'
 
 import { paths } from '@/config'
@@ -66,6 +67,7 @@ const props = defineProps<{
 }>()
 
 const player = useTracklist()
+const peers = usePeers()
 const context_on = ref(false)
 const is_fav = ref(props.track.is_favorite)
 
@@ -116,6 +118,13 @@ onBeforeUnmount(() => {
 .contexton {
     background-color: $gray4;
     color: $white !important;
+}
+
+.track-item.unavailable {
+    .tags,
+    .queue-end .duration {
+        opacity: 0.4;
+    }
 }
 
 .track-item {

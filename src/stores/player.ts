@@ -5,6 +5,7 @@ import { ref } from 'vue'
 import useColors from './colors'
 import useLyrics from './lyrics'
 import { NotifType, useToast } from './notification'
+import usePeers from './peers'
 import useQueue from './queue'
 import useTracklist from './queue/tracklist'
 import useSettings from './settings'
@@ -12,6 +13,7 @@ import useTracker from './tracker'
 import useRemote, { local } from './remote'
 
 import { getBaseUrl, paths } from '@/config'
+import { Track } from '@/interfaces'
 import updateMediaNotif from '@/helpers/mediaNotification'
 import { cancelCrossFade, crossFade } from '@/utils/audio/crossFade'
 import { useT } from '@/i18n'
@@ -245,6 +247,17 @@ export const usePlayer = defineStore('player', () => {
         // queue.setPlaying(false)
     }
 
+    // a track on a linked server that can't be reached is skipped, unless nothing else in the queue can play
+    const skipUnavailable = async (track: Track) => {
+        if (!track?.peer) return
+
+        const peers = usePeers()
+        await peers.load()
+
+        const playable = tracklist.tracklist.some(t => !peers.unavailable(t))
+        if (playable && peers.unavailable(track) && queue.currenttrackhash === track.trackhash) queue.playNext()
+    }
+
     const handlePlayErrors = (e: Event | string) => {
         if (e instanceof DOMException) {
             if (e.name === 'NotAllowedError') {
@@ -259,6 +272,7 @@ export const usePlayer = defineStore('player', () => {
         }
 
         // queue.playNext() // skip unplayable track
+        skipUnavailable(queue.currenttrack)
         toast.showNotification(t("Stores.Player.LoadErrorWithArg", {queue: queue.currenttrack.title}), NotifType.Error)
     }
 
@@ -401,6 +415,8 @@ export const usePlayer = defineStore('player', () => {
     function moveLoadedForward() {
         clearEventHandlers(audio)
 
+        // the track that follows on its own fades in, however the one before it was started
+        queue.setManual(false)
         audioSource.switchSources()
 
         // INFO: Set stuff

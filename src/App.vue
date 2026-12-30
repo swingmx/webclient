@@ -56,6 +56,7 @@ import useAuth from '@/stores/auth'
 import { content_height, content_width, isMobile, resizer_width, updateCardWidth } from '@/stores/content-width'
 import useLyrics from '@/stores/lyrics'
 import useModal from '@/stores/modal'
+import usePeers from '@/stores/peers'
 import useQueue from '@/stores/queue'
 import useTracklist from '@/stores/queue/tracklist'
 import useSettings from '@/stores/settings'
@@ -209,6 +210,7 @@ onMounted(async () => {
     settings.initializeVolume()
     handleRootDirsPrompt()
     remote.init()
+    usePeers().load()
     setTimeout(() => useCommandPalette().load(), 1000)
 
     getAllSettings()

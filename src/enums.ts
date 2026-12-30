@@ -102,6 +102,7 @@ interface Plugin {
 
 export interface DBSettings {
   inDocker?: boolean;
+  exposedUrl?: string;
   enableWatchDog: boolean;
   rootDirs: string[];
   excludeDirs: string[];

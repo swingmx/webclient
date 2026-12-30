@@ -16,6 +16,7 @@
         </p>
 
         <div class="serverurl rounded">{{ url }}</div>
+        <LinkCode :url="url" />
     </div>
 </template>
 
@@ -24,16 +25,18 @@ import { Ref, onMounted, ref } from 'vue'
 import QRCodeStyling from 'qr-code-styling'
 import { sendPairRequest } from '@/requests/auth'
 import { useT } from '@/i18n';
+import useSettings from '@/stores/settings'
+import LinkCode from '@/components/SettingsView/Components/LinkCode.vue'
 
 const { t } = useT();
 
 const qrLoaded = ref(false)
 // @ts-expect-error
 const qrcode: Ref<HTMLElement> = ref(null)
-const url = window.location.origin
+const url = useSettings().exposed_url || window.location.origin
 
 async function renderQrCode(code: string) {
-    const data = window.location.origin + ' ' + code
+    const data = url + ' ' + code
     const qrCode = new QRCodeStyling({
         width: 300,
         height: 300,

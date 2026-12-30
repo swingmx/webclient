@@ -21,6 +21,7 @@ import { createSubPaths, focusElemByClass } from '@/utils'
 
 import useSettings from '@/stores/settings'
 import useFolder from '@/stores/pages/folder'
+import usePeers from '@/stores/peers'
 
 const props = defineProps<{
     subPaths?: subPath[]
@@ -28,13 +29,22 @@ const props = defineProps<{
 
 const folder = useFolder()
 const settings = useSettings()
+const peers = usePeers()
 
 const subPaths: Ref<subPath[]> = ref([])
 
 let oldpath = ''
 
 const getSubPaths = (newPath: string) => {
-    ;[oldpath, subPaths.value] = createSubPaths(newPath, oldpath, folder.home)
+    const [path, subs] = createSubPaths(newPath, oldpath, folder.home)
+    oldpath = path
+
+    // a linked server's folders start with $peer/<id>: one crumb, with the server's name
+    if (subs.length > 1 && subs[0].name === '$peer') {
+        subs.splice(0, 2, { ...subs[1], name: peers.status[subs[1].name]?.name ?? subs[1].name })
+    }
+
+    subPaths.value = subs
 }
 
 // INFO: if there are no subPaths, watch the folder path

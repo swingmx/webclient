@@ -14,6 +14,7 @@ export enum SettingType {
   profile,
   accounts,
   pairing,
+  link_server,
   about,
   streaming_quality,
   backup,

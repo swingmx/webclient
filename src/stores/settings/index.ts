@@ -101,11 +101,13 @@ export default defineStore('settings', {
         classical_available: false,
         home_tab: 'home',
         in_docker: false,
+        exposed_url: '',
     }),
     actions: {
         mapDbSettings(settings: DBSettings) {
             this.version = settings.version
             this.in_docker = !!settings.inDocker
+            this.exposed_url = settings.exposedUrl || ''
             this.public_key = settings.serverId
             this.root_dirs = settings.rootDirs
             this.feat = settings.extractFeaturedArtists

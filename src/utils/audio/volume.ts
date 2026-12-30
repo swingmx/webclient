@@ -37,9 +37,3 @@ export function volumeToGain(position: number) {
 
     return clamp(gain)
 }
-
-// interpolates between two slider positions and returns the resulting gain
-export function volumeRampGain(from: number, to: number, progress: number) {
-    const t = clamp(progress)
-    return volumeToGain(from + (to - from) * t)
-}
