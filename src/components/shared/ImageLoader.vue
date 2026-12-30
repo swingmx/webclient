@@ -113,7 +113,8 @@ watch(
     () => props.image,
     async newImage => {
         if (!newImage) return
-        renderBlurhash()
+        // the canvas only exists after this render when the previous image had no blurhash
+        nextTick(renderBlurhash)
 
         imageLoaded.value = false
         readyToShowKeys.value.clear()

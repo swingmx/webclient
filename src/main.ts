@@ -43,4 +43,17 @@ app.component("RecycleScroller", RecycleScroller);
 app.component("DynamicScroller", DynamicScroller);
 app.component("DynamicScrollerItem", DynamicScrollerItem);
 
+// INFO: The server answers 404 for a cover that is still on its way. A transparent pixel replaces the
+// browser's broken-image mark, so the blurhash behind the image stays visible. ImageLoader's images are
+// left alone: they stay hidden until loaded and a pixel would count as loaded.
+const BLANK = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
+document.addEventListener(
+    "error",
+    e => {
+        const img = e.target;
+        if (img instanceof HTMLImageElement && !img.classList.contains("il-image")) img.src = BLANK;
+    },
+    true
+);
+
 app.mount("#app");

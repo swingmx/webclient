@@ -10,6 +10,7 @@ export const unlinkPeer = (id: number) => call(`/pairing/peers/${id}`, 'DELETE')
 export const syncPeer = (id: number) => call(`/pairing/peers/${id}/sync`, 'POST')
 export const createPairCode = () => call('/pairing/source/code', 'POST')
 export const getConsumers = () => call('/pairing/source/consumers')
+export const renameConsumer = (id: number, name: string) => call(`/pairing/source/consumers/${id}`, 'PUT', { name })
 export const revokeConsumer = (id: number) => call(`/pairing/source/consumers/${id}`, 'DELETE')
 
 // One string for the other server to paste: this server's address and a pairing code, like the QR code data

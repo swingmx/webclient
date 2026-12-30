@@ -8,15 +8,12 @@
             </div>
         </template>
         <div class="itemlist">
-            <div v-for="consumer in consumers" :key="consumer.id" class="item rounded-sm">
-                <div class="texts">
-                    <div class="name">{{ consumer.name }}</div>
-                    <div class="stats">{{ consumer.username }} • {{ date(consumer.last_seen) }}</div>
-                </div>
-                <div class="buttons">
-                    <button @click="revoke(consumer)">{{ $t('Settings.LinkServer.Revoke') }}</button>
-                </div>
-            </div>
+            <LinkRow v-for="consumer in consumers" :key="consumer.id" :name="consumer.name" @rename="name => rename(consumer, name)">
+                {{ consumer.username }} • {{ consumer.last_seen ? timeAgo(consumer.last_seen) : $t('Settings.LinkServer.Never') }}
+                <template #actions>
+                    <DeleteSvg class="danger" :title="$t('Settings.LinkServer.Revoke')" @click="revoke(consumer)" />
+                </template>
+            </LinkRow>
         </div>
     </div>
 </template>
@@ -25,10 +22,13 @@
 import { onMounted, ref } from 'vue'
 
 import { useT } from '@/i18n'
-import { createPairCode, encodeLink, getConsumers, revokeConsumer } from '@/requests/pairing'
+import { createPairCode, encodeLink, getConsumers, renameConsumer, revokeConsumer } from '@/requests/pairing'
 import { useToast } from '@/stores/notification'
 
 import CopySvg from '@/assets/icons/copy.svg'
+import DeleteSvg from '@/assets/icons/delete.svg'
+import { timeAgo } from '@/utils/timeago'
+import LinkRow from './LinkRow.vue'
 
 interface Consumer {
     id: number
@@ -47,8 +47,6 @@ const link = ref('')
 const canCopy = !!navigator.clipboard
 const consumers = ref<Consumer[]>([])
 
-const date = (seconds: number) => (seconds ? new Date(seconds * 1000).toLocaleString() : t('Settings.LinkServer.Never'))
-
 async function load() {
     const res = await getConsumers()
     consumers.value = res.status === 200 ? res.data : []
@@ -57,6 +55,11 @@ async function load() {
 function copy() {
     navigator.clipboard.writeText(link.value)
     toast.showSuccess(t('Settings.LinkServer.Copied'))
+}
+
+async function rename(consumer: Consumer, name: string) {
+    await renameConsumer(consumer.id, name)
+    load()
 }
 
 async function revoke(consumer: Consumer) {

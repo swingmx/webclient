@@ -5,25 +5,22 @@
         <div v-if="unlicensed" class="helptext">{{ $t('Settings.LinkServer.NeedsPremium') }}</div>
         <template v-else>
             <div v-if="peers.length" class="itemlist">
-                <div v-for="peer in peers" :key="peer.id" class="item rounded-sm">
-                    <div class="texts">
-                        <div class="name">{{ peer.name }}</div>
-                        <div class="stats">
-                            {{ peer.url }} • {{ $t('Settings.LinkServer.TrackCount', { count: peer.trackcount }, peer.trackcount) }} •
-                            <span :class="{ bad: peer.state !== 'online' }">{{ stateText(peer) }}</span>
-                        </div>
-                    </div>
-                    <div class="buttons">
-                        <button @click="sync(peer)">{{ $t('Settings.LinkServer.SyncNow') }}</button>
-                        <DeleteSvg :title="$t('Settings.LinkServer.Unlink')" @click="unlink(peer)" />
-                    </div>
-                </div>
+                <LinkRow
+                    v-for="peer in peers"
+                    :key="peer.id"
+                    :name="peer.name"
+                    :edit="peer.id === linked"
+                    @rename="name => rename(peer, name)"
+                >
+                    {{ peer.url }} • {{ $t('Settings.LinkServer.TrackCount', { count: peer.trackcount }, peer.trackcount) }} •
+                    <span :class="{ bad: peer.state !== 'online' }">{{ stateText(peer) }}</span>
+                    <template #actions>
+                        <ReloadSvg :title="$t('Settings.LinkServer.SyncNow')" @click="sync(peer)" />
+                        <DeleteSvg class="danger" :title="$t('Settings.LinkServer.Unlink')" @click="unlink(peer)" />
+                    </template>
+                </LinkRow>
             </div>
-            <form v-if="naming" class="linkform" @submit.prevent="saveName">
-                <Input :placeholder="$t('Settings.LinkServer.Name')" :text="name" @input="v => (name = v)" />
-                <button>{{ $t('Settings.LinkServer.Save') }}</button>
-            </form>
-            <form v-else class="linkform" @submit.prevent="link">
+            <form class="linkform" @submit.prevent="link">
                 <Input :placeholder="$t('Settings.LinkServer.Code')" :text="code" :disabled="linking" @input="pasted" />
                 <div v-if="linking" class="spinner"></div>
             </form>
@@ -38,9 +35,12 @@ import { useT } from '@/i18n'
 import { decodeLink, getPeers, linkPeer, renamePeer, syncPeer, unlinkPeer } from '@/requests/pairing'
 import { useToast } from '@/stores/notification'
 import usePeers from '@/stores/peers'
+import { timeAgo } from '@/utils/timeago'
 
 import DeleteSvg from '@/assets/icons/delete.svg'
+import ReloadSvg from '@/assets/icons/reload.svg'
 import Input from '@/components/shared/Input.vue'
+import LinkRow from './LinkRow.vue'
 
 interface Peer {
     id: number
@@ -59,17 +59,15 @@ const peers = ref<Peer[]>([])
 const unlicensed = ref(false)
 const linking = ref(false)
 const code = ref('')
-// the id of the server just linked, while it waits for its name
-const naming = ref(0)
-const name = ref('')
+// the server just linked: its row opens with the name editable
+const linked = ref(0)
 
 function stateText(peer: Peer) {
     if (peer.state === 'offline') return t('Settings.LinkServer.Unavailable')
     if (peer.state === 'unlicensed') return t('Settings.LinkServer.NoLicense')
     if (peer.state === 'revoked') return t('Settings.LinkServer.AccessRevoked')
 
-    const date = peer.last_sync ? new Date(peer.last_sync * 1000).toLocaleString() : t('Settings.LinkServer.Never')
-    return t('Settings.LinkServer.LastSync', { date })
+    return t('Settings.LinkServer.LastSync', { date: peer.last_sync ? timeAgo(peer.last_sync) : t('Settings.LinkServer.Never') })
 }
 
 async function load() {
@@ -105,15 +103,12 @@ async function link() {
     }
 
     code.value = ''
-    naming.value = res.data.id
-    name.value = res.data.name
+    linked.value = res.data.id
     reloadSoon()
 }
 
-async function saveName() {
-    if (name.value.trim()) await renamePeer(naming.value, name.value.trim())
-
-    naming.value = 0
+async function rename(peer: Peer, name: string) {
+    await renamePeer(peer.id, name)
     load()
 }
 
@@ -187,6 +182,17 @@ onMounted(load)
         }
     }
 
+    .rename {
+        width: 100%;
+        padding: 0;
+        font: inherit;
+        color: inherit;
+        background: transparent;
+        border: none;
+        border-bottom: solid 1px $gray2;
+        outline: none;
+    }
+
     .buttons {
         display: flex;
         gap: 1rem;
@@ -194,10 +200,22 @@ onMounted(load)
 
         svg {
             height: 1.2rem;
+            width: 1.2rem;
+            color: $gray1;
             cursor: pointer;
         }
 
         svg:hover {
+            color: $white;
+        }
+
+        // INFO: this icon fills its box, the others are drawn with padding
+        svg.pencil {
+            height: 0.85rem;
+            width: 0.85rem;
+        }
+
+        svg.danger:hover {
             color: $red;
         }
     }

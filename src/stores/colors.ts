@@ -36,7 +36,11 @@ export default defineStore('SwingMusicColors', {
     }),
     actions: {
         async setTheme1Color(url: string) {
-            const { lightMuted, darkMuted, darkVibrant, vibrant, lightVibrant, muted } = await getImageColor(url)
+            // a missing image (404) keeps the colours as they are
+            const colors = await getImageColor(url).catch(() => null)
+            if (!colors) return
+
+            const { lightMuted, darkMuted, darkVibrant, vibrant, lightVibrant, muted } = colors
             this.lightMuted = lightMuted
             this.darkMuted = darkMuted
             this.darkVibrant = darkVibrant

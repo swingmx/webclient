@@ -16,5 +16,6 @@ export default (store: any, img_url: string, btn_only: boolean = false) => {
 
     if (btn_only) return;
     store.colors.bg = listToRgbString(palette.DarkMuted?.getRgb()) || "";
-  });
+  // a missing image (404) keeps the colours as they are
+  }).catch(() => {});
 };
