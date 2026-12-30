@@ -116,6 +116,15 @@ export const getSimilarArtists = async (hash: string, limit = 6) => {
     return data as Artist[]
 }
 
+export async function getSimilarArtistsPage(hash: string, start: number, limit: number) {
+    const { data } = await useAxios({
+        method: 'GET',
+        url: paths.api.artist + `/${hash}/similar?artistlimit=${limit}&start=${start}&total=true`,
+    })
+
+    return data as { artists: Artist[]; total: number }
+}
+
 export async function saveArtistAsPlaylist(name: string, hash: string) {
     const { data, error } = await useAxios({
         url: paths.api.artist + `/${hash}/playlist`,

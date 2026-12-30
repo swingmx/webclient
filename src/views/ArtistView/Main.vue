@@ -230,6 +230,7 @@ const scrollerItems = computed(() => {
                     item: artist,
                 })),
                 title: t('Common.SimilarArtists'),
+                route: `/artists/${store.info.artisthash}/similar?artist=${encodeURIComponent(store.info.name)}`,
             },
         }
         components.push(SimilarArtistsComponent)

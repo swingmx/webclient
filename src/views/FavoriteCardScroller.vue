@@ -21,7 +21,17 @@
     </div>
     <CardGridPage v-else :page="kind.page" :items="items" :fetch_callback="() => loadMore()" :more-items="waitingForMore">
         <template #header>
-            <GenericHeader>
+            <GenericHeader v-if="kind.similar">
+                <template #name>
+                    <RouterLink :to="{ name: Routes.artist, params: { hash: route.params.hash } }">
+                        {{ route.query.artist }}
+                    </RouterLink>
+                </template>
+                <template #description>
+                    {{ kind.title() }}<template v-if="loaded"> • {{ count }} {{ kind.unit(count) }}</template>
+                </template>
+            </GenericHeader>
+            <GenericHeader v-else>
                 <template #name>
                     {{ $t('Views.FavCardScroller.Title', { item: kind.title() }) }}
                 </template>
@@ -40,6 +50,7 @@ import { computed, onMounted, Ref, ref } from 'vue'
 
 import { useT } from '@/i18n'
 import { getFavAlbums, getFavArtists, getFavComposers, getFavWorks } from '@/requests/favorite'
+import { getSimilarArtistsPage } from '@/requests/artists'
 
 import CardGridPage from './SearchView/CardGridPage.vue'
 import WorkList from '@/components/Classical/WorkList.vue'
@@ -78,11 +89,20 @@ const KINDS: Record<string, any> = {
         fetch: getFavComposers,
         key: 'composers',
     },
+    [Routes.artistSimilar]: {
+        page: 'artist',
+        similar: true,
+        title: () => t('Common.SimilarArtists'),
+        unit: (n: number) => t('Common.artist', n),
+        fetch: (start: number, limit: number) => getSimilarArtistsPage(route.params.hash as string, start, limit),
+        key: 'artists',
+    },
 }
 
 const kind = computed(() => KINDS[route.name as string] ?? KINDS[Routes.favoriteAlbums])
 
 const count = ref(0)
+const loaded = ref(false)
 const items: Ref<any[]> = ref([])
 
 const waitingForMore = computed(() => count.value > 0 && items.value.length < count.value)
@@ -97,6 +117,7 @@ async function loadMore(initialize?: boolean) {
     if (data.total !== -1) {
         count.value = data.total
     }
+    loaded.value = true
 
     // grid rows pick their card by `type`
     items.value.push(...data[kind.value.key].map((item: any) => ({ ...item, type: item.type ?? kind.value.page })))

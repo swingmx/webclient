@@ -158,6 +158,13 @@ const artistDiscography = {
     component: ArtistDiscographyView,
 }
 
+const artistSimilar = {
+    path: '/artists/:hash/similar',
+    name: 'ArtistSimilarView',
+    meta: { keepAlive: true, stores: [] },
+    component: FavoriteCardScroller,
+}
+
 const settings = {
     path: '/settings/:tab',
     name: 'SettingsView',
@@ -309,6 +316,7 @@ const routes = [
     artistWorks,
     artistView,
     artistDiscography,
+    artistSimilar,
     settings,
     search,
     notFound,
@@ -344,6 +352,7 @@ const Routes = {
     artist: artistView.name,
     collection: PageView.name,
     artistDiscography: artistDiscography.name,
+    artistSimilar: artistSimilar.name,
     settings: settings.name,
     search: search.name,
     notFound: notFound.name,
