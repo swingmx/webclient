@@ -4,6 +4,10 @@
         <div class="helptext">{{ $t('Settings.LinkServer.Desc') }}</div>
         <div v-if="unlicensed" class="helptext">{{ $t('Settings.LinkServer.NeedsPremium') }}</div>
         <template v-else>
+            <form class="linkform" @submit.prevent="link">
+                <Input :placeholder="$t('Settings.LinkServer.Code')" :text="code" :disabled="linking" @input="pasted" />
+                <div v-if="linking" class="spinner"></div>
+            </form>
             <div v-if="peers.length" class="itemlist">
                 <LinkRow
                     v-for="peer in peers"
@@ -12,7 +16,7 @@
                     :edit="peer.id === linked"
                     @rename="name => rename(peer, name)"
                 >
-                    {{ peer.url }} • {{ $t('Settings.LinkServer.TrackCount', { count: peer.trackcount }, peer.trackcount) }} •
+                    {{ peer.url.replace(/^https?:\/\//, '') }} • {{ $t('Settings.LinkServer.TrackCount', { count: peer.trackcount }, peer.trackcount) }} •
                     <span :class="{ bad: peer.state !== 'online' }">{{ stateText(peer) }}</span>
                     <template #actions>
                         <ReloadSvg :title="$t('Settings.LinkServer.SyncNow')" @click="sync(peer)" />
@@ -20,10 +24,6 @@
                     </template>
                 </LinkRow>
             </div>
-            <form class="linkform" @submit.prevent="link">
-                <Input :placeholder="$t('Settings.LinkServer.Code')" :text="code" :disabled="linking" @input="pasted" />
-                <div v-if="linking" class="spinner"></div>
-            </form>
         </template>
     </div>
 </template>
@@ -225,6 +225,7 @@ onMounted(load)
         grid-template-columns: 1fr max-content;
         gap: $small;
         align-items: center;
+        margin-bottom: 1rem;
 
         .spinner {
             border-color: $gray5;

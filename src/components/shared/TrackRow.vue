@@ -7,7 +7,6 @@
             'no-index': hide_index,
             single: !$slots.columns,
             compact: !image,
-            unavailable: peers.unavailable(track),
         }"
         @dblclick="$emit('playThis')"
         @contextmenu.prevent="showMenu"
@@ -58,7 +57,6 @@ import { showTrackContextMenu } from '@/helpers/contextMenuHandler'
 import favoriteHandler from '@/helpers/favoriteHandler'
 import { Track } from '@/interfaces'
 import { isSmall } from '@/stores/content-width'
-import usePeers from '@/stores/peers'
 import useQueueStore from '@/stores/queue'
 import useSettings from '@/stores/settings'
 import blurhashStyle from '@/utils/blurhashStyle'
@@ -90,7 +88,6 @@ defineEmits<{
 
 const settings = useSettings()
 const queue = useQueueStore()
-const peers = usePeers()
 const menuOn = ref(false)
 const isFavoritesPage = useRoute().path.startsWith('/favorites')
 
@@ -222,14 +219,6 @@ function toggleFav() {
 
 .songlist-item.current {
     background-color: $gray;
-}
-
-// on a linked server that can't be reached: greyer text, artwork untouched
-.songlist-item.unavailable {
-    > :not(.tracktitle),
-    > .tracktitle > :not(.thumbnail) {
-        opacity: 0.4;
-    }
 }
 
 .songlist-item.contexton {
