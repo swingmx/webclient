@@ -28,7 +28,7 @@
                     </RouterLink>
                 </template>
                 <template #description>
-                    {{ kind.title() }}<template v-if="loaded"> • {{ count }} {{ kind.unit(count) }}</template>
+                    {{ loaded ? $t('Views.FavCardScroller.SimilarDesc', { n: count }, count) : '\u00a0' }}
                 </template>
             </GenericHeader>
             <GenericHeader v-else>
@@ -93,7 +93,6 @@ const KINDS: Record<string, any> = {
         page: 'artist',
         similar: true,
         title: () => t('Common.SimilarArtists'),
-        unit: (n: number) => t('Common.artist', n),
         fetch: (start: number, limit: number) => getSimilarArtistsPage(route.params.hash as string, start, limit),
         key: 'artists',
     },

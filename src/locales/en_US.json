@@ -1031,6 +1031,7 @@
     },
     "FavCardScroller": {
       "Desc": "You have {nelem} favorited {type}",
+      "SimilarDesc": "{n} similar artist in your library | {n} similar artists in your library",
       "Title": "Favorite {item}"
     },
     "FavoriteTracks": {

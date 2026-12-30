@@ -833,6 +833,7 @@
     },
     "FavCardScroller": {
       "Desc": "즐겨찾는 {type}이(가) {nelem}개 있어요",
+      "SimilarDesc": "라이브러리에 유사한 아티스트가 {n}명 있어요",
       "Title": "즐겨찾는 {item}"
     },
     "FavoriteTracks": {

@@ -833,6 +833,7 @@
     },
     "FavCardScroller": {
       "Desc": "Hai {nelem} {type} preferito | Hai {nelem} {type} preferiti",
+      "SimilarDesc": "{n} artista simile nella tua libreria | {n} artisti simili nella tua libreria",
       "Title": "{item} preferiti"
     },
     "FavoriteTracks": {
