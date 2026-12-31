@@ -12,7 +12,7 @@
                 v-if="collection"
                 v-model="image"
                 v-model:cropping="cropping"
-                :src="store.localImage || (collection.extra.image ? paths.images.collection + collection.extra.image : '')"
+                :src="(onPage && store.localImage) || (collection.extra.image ? paths.images.collection + collection.extra.image : '')"
                 :file="props.image"
             >
                 <template #actions>
@@ -42,7 +42,10 @@
                 />
             </section>
             <section v-if="collection" v-show="!cropping" class="crud-toggle">
-                <div>{{ $t('CrudPage.ShowInHome') }}</div>
+                <div>
+                    <div>{{ $t('CrudPage.ShowInHome') }}</div>
+                    <div class="help">{{ $t('CrudPage.ShowInHomeDesc') }}</div>
+                </div>
                 <Switch :state="showInHome" @click="showInHome = !showInHome" />
             </section>
         </div>
@@ -64,7 +67,7 @@ import { createNewCollection, deleteCollection, setCollectionImage, updateCollec
 import useCollection from '@/stores/pages/collections'
 import ImagePicker from '../shared/ImagePicker.vue'
 import Switch from '../SettingsView/Components/Switch.vue'
-import { router } from '@/router'
+import { router, Routes } from '@/router'
 import { NotifType, Notification } from '@/stores/notification'
 import { useT } from '@/i18n'
 
@@ -92,6 +95,8 @@ const useGrid = ref(false)
 const cropping = ref(false)
 const showInHome = ref(props.collection?.extra.show_in_home ?? true)
 const store = useCollection()
+// the collection's own page is open, not the list of collections
+const onPage = router.currentRoute.value.name === Routes.collection
 
 function resetToGrid() {
     image.value = null
@@ -104,7 +109,7 @@ async function submit(e: Event) {
         if (deleted) {
             new Notification(t('CrudPage.DeleteNotification'), NotifType.Success)
             emit('hideModal')
-            router.push('/')
+            if (onPage) router.push({ name: Routes.collections })
         }
         return
     }
@@ -115,13 +120,11 @@ async function submit(e: Event) {
 
     // If the page is null, we are creating a new page
     if (props.collection == null) {
-        const created = await createNewCollection(name, description, [
-            {
-                hash: props.hash as string,
-                type: props.type as string,
-                extra: props.extra,
-            },
-        ])
+        const created = await createNewCollection(
+            name,
+            description,
+            props.hash ? [{ hash: props.hash, type: props.type as string, extra: props.extra }] : []
+        )
 
         if (created) {
             new Notification(t('CrudPage.CreateNotification'), NotifType.Success)
@@ -139,9 +142,11 @@ async function submit(e: Event) {
                 const extra = await setCollectionImage(props.collection.id, image.value ?? undefined)
                 if (extra) {
                     props.collection.extra = extra
-                    // the server saves an uploaded file after it answers
-                    if (store.localImage) URL.revokeObjectURL(store.localImage)
-                    store.localImage = image.value ? URL.createObjectURL(image.value) : null
+                    if (onPage) {
+                        // the server saves an uploaded file after it answers
+                        if (store.localImage) URL.revokeObjectURL(store.localImage)
+                        store.localImage = image.value ? URL.createObjectURL(image.value) : null
+                    }
                 }
             }
             new Notification(t('CrudPage.UpdateNotification'), NotifType.Success)
@@ -157,12 +162,14 @@ async function submit(e: Event) {
     display: grid;
     grid-template-columns: 1fr max-content;
     align-items: center;
-    // the look of the fields above it
-    padding: 11px 12px;
+    gap: 1rem;
     font-size: 15px;
     color: $white;
-    background-color: $bars;
-    border: 1px solid $gray5;
-    border-radius: 9px;
+
+    .help {
+        margin-top: 2px;
+        font-size: 14px;
+        color: $gray1;
+    }
 }
 </style>

@@ -35,6 +35,8 @@ export default defineStore('settings', {
         enableWatchDog: false,
 
         folder_list_mode: false,
+        collections_sort: 'recent',
+        collections_view: <'grid' | 'list'>'grid',
         // slider position, NOT an amplitude. see the `volume_gain` getter.
         volume: 1.0,
         mute: false,

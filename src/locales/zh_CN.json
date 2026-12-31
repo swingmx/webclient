@@ -193,6 +193,20 @@
   "Content": {
     "SettingsDesc": "自定义你的设置和偏好"
   },
+  "CollectionList": {
+    "Title": "合集",
+    "Count": "你的媒体库中有 {n} 个合集",
+    "Search": "搜索合集",
+    "SortRecent": "修改日期",
+    "SortSize": "项目数",
+    "LastUpdated": "更新于 {time}",
+    "SortAZ": "A–Z",
+    "Grid": "网格",
+    "List": "列表",
+    "NoMatch": "没有与“{query}”匹配的合集",
+    "NoMatchText": "试试其他名称，或新建一个合集。",
+    "Empty": "还没有合集"
+  },
   "CollectionView": {
     "Kicker": "合集",
     "Edit": "编辑",
@@ -202,6 +216,7 @@
   "CrudPage": {
     "UseGrid": "使用项目拼图",
     "ShowInHome": "在主页显示",
+    "ShowInHomeDesc": "关闭后，此合集将不在你的主页显示",
     "CollectionName": "合集名称",
     "CollectionTitle": " 合集",
     "Create": "创建",
@@ -233,6 +248,7 @@
     "Browse": {
       "BrowseList": {
         "Albums": "专辑",
+        "Collections": "合集",
         "Artists": "艺术家",
         "FavAlbums": "收藏的专辑",
         "FavArtists": "收藏的艺术家",

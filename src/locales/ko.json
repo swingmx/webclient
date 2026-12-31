@@ -193,6 +193,20 @@
   "Content": {
     "SettingsDesc": "설정과 환경설정을 맞춤 구성하세요"
   },
+  "CollectionList": {
+    "Title": "컬렉션",
+    "Count": "라이브러리에 컬렉션이 {n}개 있어요",
+    "Search": "컬렉션 검색",
+    "SortRecent": "수정 날짜",
+    "SortSize": "항목 수",
+    "LastUpdated": "{time} 업데이트",
+    "SortAZ": "가나다순",
+    "Grid": "그리드",
+    "List": "목록",
+    "NoMatch": "“{query}”와 일치하는 컬렉션이 없어요",
+    "NoMatchText": "다른 이름으로 검색하거나 새 컬렉션을 만들어 보세요.",
+    "Empty": "아직 컬렉션이 없어요"
+  },
   "CollectionView": {
     "Kicker": "컬렉션",
     "Edit": "편집",
@@ -202,6 +216,7 @@
   "CrudPage": {
     "UseGrid": "항목 그리드 사용",
     "ShowInHome": "홈에 표시",
+    "ShowInHomeDesc": "끄면 이 컬렉션이 홈에서 숨겨져요",
     "CollectionName": "컬렉션 이름",
     "CollectionTitle": " 컬렉션",
     "Create": "만들기",
@@ -233,6 +248,7 @@
     "Browse": {
       "BrowseList": {
         "Albums": "앨범",
+        "Collections": "컬렉션",
         "Artists": "아티스트",
         "FavAlbums": "즐겨찾는 앨범",
         "FavArtists": "즐겨찾는 아티스트",

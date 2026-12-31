@@ -215,6 +215,20 @@
   "Content": {
     "SettingsDesc": "Customize your settings and preferences"
   },
+  "CollectionList": {
+    "Title": "Collections",
+    "Count": "You have {n} collection in your library | You have {n} collections in your library",
+    "Search": "Search collections",
+    "SortRecent": "Modified date",
+    "SortSize": "Item count",
+    "LastUpdated": "Last updated {time}",
+    "SortAZ": "A–Z",
+    "Grid": "Grid",
+    "List": "List",
+    "NoMatch": "No collections match “{query}”",
+    "NoMatchText": "Try another name, or create a new collection.",
+    "Empty": "No collections yet"
+  },
   "CollectionView": {
     "Kicker": "Collection",
     "Edit": "Edit",
@@ -223,7 +237,8 @@
   },
   "CrudPage": {
     "UseGrid": "Use item grid",
-    "ShowInHome": "Show in homepage",
+    "ShowInHome": "Show on home page",
+    "ShowInHomeDesc": "Disable to hide this collection from your homepage",
     "CollectionName": "Collection name",
     "CollectionTitle": " Collection",
     "Create": "Create",
@@ -288,6 +303,7 @@
     "Browse": {
       "BrowseList": {
         "Albums": "Albums",
+        "Collections": "Collections",
         "Artists": "Artists",
         "FavAlbums": "Fav. albums",
         "FavArtists": "Fav. artists",

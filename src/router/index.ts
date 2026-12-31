@@ -32,6 +32,7 @@ const StatsView = () => import('@/views/Stats/main.vue')
 const MixView = () => import('@/views/MixView.vue')
 const MixListView = () => import('@/views/MixListView.vue')
 const Collection = () => import('@/views/Collections/Collection.vue')
+const CollectionListView = () => import('@/views/Collections/List.vue')
 const Onboarding = () => import('@/views/Onboarding.vue')
 const RecentItemsView = () => import('@/views/RecentItems.vue')
 
@@ -157,6 +158,12 @@ const artistDiscography = {
     name: 'ArtistDiscographyView',
     meta: { keepAlive: true, stores: ['artistDiscography'] },
     component: ArtistDiscographyView,
+}
+
+const collectionList = {
+    path: '/collections',
+    name: 'CollectionList',
+    component: CollectionListView,
 }
 
 const recentItems = {
@@ -326,6 +333,7 @@ const routes = [
     artistDiscography,
     artistSimilar,
     recentItems,
+    collectionList,
     settings,
     search,
     notFound,
@@ -360,6 +368,7 @@ const Routes = {
     artistWorks: artistWorks.name,
     artist: artistView.name,
     collection: PageView.name,
+    collections: collectionList.name,
     artistDiscography: artistDiscography.name,
     artistSimilar: artistSimilar.name,
     settings: settings.name,

@@ -78,10 +78,9 @@ const browselist = [
     class: "favorite",
   },
   {
-    title: t('HomeView.Browse.BrowseList.FavAlbums'),
-    route: Routes.favoriteAlbums,
+    title: t('HomeView.Browse.BrowseList.Collections'),
+    route: Routes.collections,
     icon: AlbumIcon,
-    class: "favorite",
   },
   // {
   //   title: t('Common.Settings'),

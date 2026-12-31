@@ -193,6 +193,20 @@
   "Content": {
     "SettingsDesc": "Personalizza le impostazioni e le tue preferenze"
   },
+  "CollectionList": {
+    "Title": "Collezioni",
+    "Count": "Hai {n} collezione nella tua libreria | Hai {n} collezioni nella tua libreria",
+    "Search": "Cerca collezioni",
+    "SortRecent": "Data di modifica",
+    "SortSize": "Elementi",
+    "LastUpdated": "Aggiornata {time}",
+    "SortAZ": "A–Z",
+    "Grid": "Griglia",
+    "List": "Elenco",
+    "NoMatch": "Nessuna collezione corrisponde a “{query}”",
+    "NoMatchText": "Prova un altro nome o crea una nuova collezione.",
+    "Empty": "Ancora nessuna collezione"
+  },
   "CollectionView": {
     "Kicker": "Raccolta",
     "Edit": "Modifica",
@@ -202,6 +216,7 @@
   "CrudPage": {
     "UseGrid": "Usa la griglia degli elementi",
     "ShowInHome": "Mostra nella home",
+    "ShowInHomeDesc": "Disattiva per nascondere questa collezione dalla tua home",
     "CollectionName": "Nome collezione",
     "CollectionTitle": " Collezione",
     "Create": "Crea",
@@ -238,6 +253,7 @@
     "Browse": {
       "BrowseList": {
         "Albums": "Album",
+        "Collections": "Collezioni",
         "Artists": "Artisti",
         "FavAlbums": "Album pref.",
         "FavArtists": "Artisti pref.",

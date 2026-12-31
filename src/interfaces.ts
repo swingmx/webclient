@@ -509,10 +509,11 @@ export interface Collection {
         custom_image?: boolean
         blurhash?: string
         show_in_home?: boolean
+        last_updated?: number
     }
 }
 
-export type CollectionRef = Omit<Collection, 'items'>
+export type CollectionRef = Omit<Collection, 'items'> & { album_count: number; artist_count: number }
 
 export interface CollectionCard {
     id: number
