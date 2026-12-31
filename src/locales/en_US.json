@@ -223,6 +223,7 @@
   },
   "CrudPage": {
     "UseGrid": "Use item grid",
+    "ShowInHome": "Show in homepage",
     "CollectionName": "Collection name",
     "CollectionTitle": " Collection",
     "Create": "Create",

@@ -201,6 +201,7 @@
   },
   "CrudPage": {
     "UseGrid": "Usa la griglia degli elementi",
+    "ShowInHome": "Mostra nella home",
     "CollectionName": "Nome collezione",
     "CollectionTitle": " Collezione",
     "Create": "Crea",

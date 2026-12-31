@@ -56,12 +56,18 @@ export async function createNewCollection(
     return false
 }
 
-export async function updateCollection(collection: Collection, name: string, description: string) {
+export async function updateCollection(
+    collection: Collection,
+    name: string,
+    description: string,
+    show_in_home: boolean
+) {
     const { data, status } = await useAxios({
         url: baseCollectionUrl + `/${collection.id}`,
         props: {
             name,
             description,
+            show_in_home,
         },
         method: 'PUT',
     })

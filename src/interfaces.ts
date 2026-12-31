@@ -508,6 +508,7 @@ export interface Collection {
         image?: string
         custom_image?: boolean
         blurhash?: string
+        show_in_home?: boolean
     }
 }
 

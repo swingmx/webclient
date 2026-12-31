@@ -201,6 +201,7 @@
   },
   "CrudPage": {
     "UseGrid": "使用项目拼图",
+    "ShowInHome": "在主页显示",
     "CollectionName": "合集名称",
     "CollectionTitle": " 合集",
     "Create": "创建",

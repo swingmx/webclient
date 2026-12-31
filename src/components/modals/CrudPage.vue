@@ -41,6 +41,10 @@
                     :value="collection?.extra.description"
                 />
             </section>
+            <section v-if="collection" v-show="!cropping" class="crud-toggle">
+                <div>{{ $t('CrudPage.ShowInHome') }}</div>
+                <Switch :state="showInHome" @click="showInHome = !showInHome" />
+            </section>
         </div>
         <footer v-show="!cropping" class="m-footer">
             <button type="button" class="m-btn ghost" @click="emit('hideModal')">{{ $t('ConfirmModal.Cancel') }}</button>
@@ -59,6 +63,7 @@ import { Collection } from '@/interfaces'
 import { createNewCollection, deleteCollection, setCollectionImage, updateCollection } from '@/requests/collections'
 import useCollection from '@/stores/pages/collections'
 import ImagePicker from '../shared/ImagePicker.vue'
+import Switch from '../SettingsView/Components/Switch.vue'
 import { router } from '@/router'
 import { NotifType, Notification } from '@/stores/notification'
 import { useT } from '@/i18n'
@@ -85,6 +90,7 @@ emit('setTitle', (props.collection ? (props.delete ? t('CrudPage.DeleteTitle') :
 const image = ref<File | null>(null)
 const useGrid = ref(false)
 const cropping = ref(false)
+const showInHome = ref(props.collection?.extra.show_in_home ?? true)
 const store = useCollection()
 
 function resetToGrid() {
@@ -122,11 +128,12 @@ async function submit(e: Event) {
             emit('hideModal')
         }
     } else {
-        const updatedPage = await updateCollection(props.collection, name, description)
+        const updatedPage = await updateCollection(props.collection, name, description, showInHome.value)
 
         if (updatedPage) {
             props.collection.name = updatedPage.name
             props.collection.extra.description = updatedPage.extra.description
+            props.collection.extra.show_in_home = updatedPage.extra.show_in_home
 
             if (image.value || useGrid.value) {
                 const extra = await setCollectionImage(props.collection.id, image.value ?? undefined)
@@ -143,3 +150,19 @@ async function submit(e: Event) {
     }
 }
 </script>
+
+<style lang="scss">
+// outranks the dialog's own section layout, which stacks its children
+.m-dialog .m-body section.crud-toggle {
+    display: grid;
+    grid-template-columns: 1fr max-content;
+    align-items: center;
+    // the look of the fields above it
+    padding: 11px 12px;
+    font-size: 15px;
+    color: $white;
+    background-color: $bars;
+    border: 1px solid $gray5;
+    border-radius: 9px;
+}
+</style>

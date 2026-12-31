@@ -201,6 +201,7 @@
   },
   "CrudPage": {
     "UseGrid": "항목 그리드 사용",
+    "ShowInHome": "홈에 표시",
     "CollectionName": "컬렉션 이름",
     "CollectionTitle": " 컬렉션",
     "Create": "만들기",

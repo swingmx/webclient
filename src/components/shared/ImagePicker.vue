@@ -255,7 +255,7 @@ onBeforeUnmount(() => {
     }
 
     .ip-help {
-        font-size: 12px;
+        font-size: 14px;
         line-height: 1.45;
         color: $gray1;
     }
