@@ -47,7 +47,8 @@ const elemclass = 'hlistitem'
 const maxAbumCards = computed(() => {
     const max = Math.round((resizer_width.value - paddings) / album_card_with.value)
 
-    if (max == 0) return 7
+    // not measured yet (page opened directly): ask for a window's worth, rows show only what fits
+    if (max == 0) return Math.round(win_width.value / album_card_with.value) || 7
 
     return max
 })

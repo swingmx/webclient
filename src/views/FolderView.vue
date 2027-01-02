@@ -14,6 +14,7 @@
         />
         <DynamicScroller
             id="contentscroller"
+            ref="scroller"
             :items="scrollerItems"
             :min-item-size="64"
             class="scroller"
@@ -46,7 +47,8 @@
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { onBeforeRouteUpdate, useRoute } from 'vue-router'
 
-import { isMedium, isSmall, track_limit } from '@/stores/content-width'
+import { useElementSize } from '@vueuse/core'
+import { isMedium, isSmall, isSmallestPhone, track_limit } from '@/stores/content-width'
 import { pageRestoring } from '@/composables/pageCache'
 import useFolder from '@/stores/pages/folder'
 import useQueue from '@/stores/queue'
@@ -76,6 +78,17 @@ const tracklist = useTracklist()
 
 const is_alt_layout = computed(() => settings.is_alt_layout || !xl)
 
+const scroller = ref(null)
+const { width: scrollerWidth } = useElementSize(scroller)
+
+// mirrors the grid in FolderList: repeat(auto-fill, minmax(10rem, 1fr)) with a 1.5rem gap
+const folderColumns = computed(() => {
+    if (isSmallestPhone.value || settings.folder_list_mode) return 1
+
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16
+    return Math.max(1, Math.floor((scrollerWidth.value + 1.5 * rem) / (11.5 * rem)))
+})
+
 interface ScrollerItem {
     id: any
     component: typeof FolderList | typeof SongItem | typeof AlbumsFetcher
@@ -96,12 +109,15 @@ class songItem {
 const scrollerItems = computed(() => {
     const items: ScrollerItem[] = []
 
-    if (folder.dirs.length) {
+    // one scroller item per grid row, so only the visible folders are mounted
+    const dirs = folder.dirs
+    for (let i = 0; i < dirs.length; i += folderColumns.value) {
         items.push({
-            id: 'folder-list',
+            id: 'folders-' + i,
             component: FolderList,
             props: {
-                folders: folder.dirs,
+                folders: dirs.slice(i, i + folderColumns.value),
+                last: i + folderColumns.value >= dirs.length,
             },
         })
     }

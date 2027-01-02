@@ -1,19 +1,19 @@
 <template>
   <div class="content-page artistdiscogview">
     <GenericHeader>
-      <template #name>{{ getTypeName(route.params.type) }}</template>
+      <template #name>{{ getTypeName(type) }}</template>
       <template #description>
         <RouterLink
           :to="{
             name: Routes.artist,
             params: {
-              hash: route.params.hash,
+              hash: hash,
             },
           }"
           >{{ route.query.artist }}</RouterLink
         >
         • {{ artist.toShow.length }}
-        <span class="caps">{{ getTypeString(route.params.type.toString()) }}</span></template
+        <span class="caps">{{ getTypeString(type) }}</span></template
       >
     </GenericHeader>
     <GenericTabs
@@ -21,7 +21,7 @@
         Object.values(discographyAlbumTypes).filter((type) => artist.hasType(type)).map((type) => ({
           title: type,
           params: {
-            hash: route.params.hash,
+            hash: hash,
             type: type,
           },
           query: { artist: route.query.artist },
@@ -29,7 +29,7 @@
       "
       :active="
         (item) => {
-          return item.title == route.params.type;
+          return item.title == type;
         }
       "
       :route="Routes.artistDiscography"
@@ -48,14 +48,14 @@
       :title="$t('Views.ArtistDiscography.NoContributions')"
       :flag="!artist.toShow.length"
       :icon="AlbumSvg"
-      :description="$t('Views.ArtistDiscography.NoContributionsDesc', {type: getTypeName($route.params.type), artist: route.query.artist})"
+      :description="$t('Views.ArtistDiscography.NoContributionsDesc', {type: getTypeName(type), artist: route.query.artist})"
     />
   </div>
 </template>
 
 <script setup lang="ts">
 import { Routes } from "@/router";
-import { onMounted } from "vue";
+import { onMounted, ref } from "vue";
 import { onBeforeRouteUpdate, useRoute } from "vue-router";
 
 import { discographyAlbumTypes } from "@/enums";
@@ -73,6 +73,10 @@ import { useT } from "@/i18n";
 const { t } = useT();
 const route = useRoute();
 const artist = useArtistDiscography();
+
+// kept per page: a cached page still renders after the route moves to one without these params
+const hash = ref(route.params.hash as string);
+const type = ref(route.params.type as string);
 
 function getTypeString(type: string) {
   if (type === "all") return t('Views.ArtistDiscography.Contributions');
@@ -104,10 +108,12 @@ function getTypeName(type: string | string[]) {
 
 onMounted(() => {
   updatePageTitle(t("Common.Discography", {artist: route.params.artist || ""}));
-  artist.fetchAlbums(route.params.hash as string);
+  artist.fetchAlbums(hash.value);
 });
 
 onBeforeRouteUpdate((to, from, next) => {
+  hash.value = to.params.hash as string;
+  type.value = to.params.type as string;
   if (pageRestoring()) return next();
   artist.setAlbums(to.params.type as string);
   next();

@@ -3,9 +3,10 @@
     class="f-container rounded-sm"
     :class="{
       'list-mode': isSmallestPhone ? true : settings.folder_list_mode,
+      last,
     }"
   >
-    <div id="f-items" class="rounded">
+    <div class="f-items rounded">
       <FolderItem v-for="folder in folders" :key="folder.path" :folder="folder" :folder_page="true" />
     </div>
   </div>
@@ -19,6 +20,7 @@ import FolderItem from "./FolderItem.vue";
 
 defineProps<{
   folders: Folder[];
+  last?: boolean;
 }>();
 
 const settings = useSettingsStore();
@@ -26,10 +28,18 @@ const settings = useSettingsStore();
 
 <style lang="scss">
 .f-container {
-  padding-bottom: 1.25rem;
+  padding-bottom: 1.5rem;
+
+  &.last {
+    padding-bottom: 1.25rem;
+  }
 }
 
-#f-items {
+.f-container.list-mode:not(.last) {
+  padding-bottom: 0;
+}
+
+.f-items {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
   gap: 1.5rem;
@@ -39,7 +49,7 @@ const settings = useSettingsStore();
   background-color: $gray4;
 }
 
-.f-container.list-mode > #f-items {
+.f-container.list-mode > .f-items {
   grid-template-columns: 1fr;
   gap: 0;
 
